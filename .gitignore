@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Sanal ortam
+.venv/
+venv/
+
+# Editörler / işletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Kişisel yapay zeka ayar dosyaları (repoya girmez)
+.claude/
+CLAUDE.md

@@ -1,0 +1,5 @@
+# Algoritma çekirdekleri SADECE Python standart kütüphanesini kullanır.
+# Aşağıdakiler yalnızca arayüz, çizim ve test içindir.
+streamlit>=1.40
+matplotlib>=3.9
+pytest>=8.0
