@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from src.core.modeller import KaynakDurumu
+PAS = "PAS"
 
 @dataclass
 class OyunDurumu:
@@ -30,5 +31,37 @@ def baslangic_durumu(kaynak_durumu: KaynakDurumu) -> OyunDurumu:
         min_puan=0.0,
     )
 
-kaynak = KaynakDurumu(1, 1, 1)
-print(baslangic_durumu(kaynak))
+def kaynak_yeterli_mi(bos_kaynaklar: dict, gereken_kaynak: list) -> bool:
+    """Gereken kaynaklarin hepsi bossa True dondurur (Hafta 6, slayt 12)."""
+    for kaynak in gereken_kaynak:
+        if bos_kaynaklar[kaynak] <= 0:
+            return False
+    return True
+
+
+def hamleler(durum: OyunDurumu) -> list:
+    """Sirasi gelen oyuncunun yapabilecegi hamleleri listeler (Hafta 6, slayt 12)."""
+    if durum.sira_max_mi:
+        bekleyenler = durum.bekleyen_acil
+    else:
+        bekleyenler = durum.bekleyen_planli
+
+    sonuc = []
+    for vaka in bekleyenler:
+        if kaynak_yeterli_mi(durum.bos_kaynaklar, vaka.gereken_kaynak):
+            sonuc.append(vaka)
+
+    sonuc.append(PAS)
+    return sonuc
+
+from src.core.modeller import AcilVaka, PlanliOperasyon
+
+a1 = AcilVaka(1, 80.0, ["AMELIYATHANE", "CERRAHI_EKIP"])
+a2 = AcilVaka(2, 60.0, ["YBU_YATAGI"])
+p1 = PlanliOperasyon("P1", 70.0, ["AMELIYATHANE", "CERRAHI_EKIP"])
+p2 = PlanliOperasyon("P2", 50.0, ["YBU_YATAGI"])
+durum = baslangic_durumu(KaynakDurumu(1, 1, 1, [a1, a2], [p1, p2]))
+print(hamleler(durum))
+
+durum.bos_kaynaklar["AMELIYATHANE"] = 0
+print(hamleler(durum))
