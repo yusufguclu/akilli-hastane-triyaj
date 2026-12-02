@@ -65,3 +65,35 @@ print(hamleler(durum))
 
 durum.bos_kaynaklar["AMELIYATHANE"] = 0
 print(hamleler(durum))
+
+def uygula(durum: OyunDurumu, hamle) -> OyunDurumu:
+    """Hamleyi uygular ve yeni durumu dondurur, eski durum degismez (Hafta 6, slayt 12)."""
+    yeni_kaynaklar = dict(durum.bos_kaynaklar)
+    yeni_acil = list(durum.bekleyen_acil)
+    yeni_planli = list(durum.bekleyen_planli)
+    yeni_max_puan = durum.max_puan
+    yeni_min_puan = durum.min_puan
+
+    if hamle == PAS:
+        yeni_pas = durum.ust_uste_pas + 1
+    else:
+        yeni_pas = 0
+        for kaynak in hamle.gereken_kaynak:
+            yeni_kaynaklar[kaynak] -= 1
+
+        if durum.sira_max_mi:
+            yeni_acil.remove(hamle)
+            yeni_max_puan += hamle.aciliyet
+        else:
+            yeni_planli.remove(hamle)
+            yeni_min_puan += hamle.oncelik
+
+    return OyunDurumu(
+        bos_kaynaklar=yeni_kaynaklar,
+        bekleyen_acil=yeni_acil,
+        bekleyen_planli=yeni_planli,
+        sira_max_mi=not durum.sira_max_mi,
+        ust_uste_pas=yeni_pas,
+        max_puan=yeni_max_puan,
+        min_puan=yeni_min_puan,
+    )
