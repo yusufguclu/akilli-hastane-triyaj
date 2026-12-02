@@ -2,9 +2,11 @@ from dataclasses import dataclass
 from src.core.modeller import KaynakDurumu
 PAS = "PAS"
 
+
+
 @dataclass
 class OyunDurumu:
-    """Kaynak paylasim oyununun o anki durumunu tutar (Hafta 6, slayt 12)."""
+    """Kaynak paylasim oyununun o anki durumunu tutar."""
     bos_kaynaklar: dict
     bekleyen_acil: list 
     bekleyen_planli: list 
@@ -15,7 +17,7 @@ class OyunDurumu:
 
 
 def baslangic_durumu(kaynak_durumu: KaynakDurumu) -> OyunDurumu:
-    """Hastanenin kaynak durumundan oyunun ilk durumunu olusturur (Hafta 6, slayt 12)."""
+    """Hastanenin kaynak durumundan oyunun ilk durumunu olusturur."""
     bos_kaynaklar = {
         "YBU_YATAGI": kaynak_durumu.bos_ybu_yatagi,
         "AMELIYATHANE": kaynak_durumu.bos_ameliyathane,
@@ -31,8 +33,9 @@ def baslangic_durumu(kaynak_durumu: KaynakDurumu) -> OyunDurumu:
         min_puan=0.0,
     )
 
+
 def kaynak_yeterli_mi(bos_kaynaklar: dict, gereken_kaynak: list) -> bool:
-    """Gereken kaynaklarin hepsi bossa True dondurur (Hafta 6, slayt 12)."""
+    """Gereken kaynaklarin hepsi bossa True dondurur."""
     for kaynak in gereken_kaynak:
         if bos_kaynaklar[kaynak] <= 0:
             return False
@@ -40,7 +43,7 @@ def kaynak_yeterli_mi(bos_kaynaklar: dict, gereken_kaynak: list) -> bool:
 
 
 def hamleler(durum: OyunDurumu) -> list:
-    """Sirasi gelen oyuncunun yapabilecegi hamleleri listeler (Hafta 6, slayt 12)."""
+    """Sirasi gelen oyuncunun yapabilecegi hamleleri listeler."""
     if durum.sira_max_mi:
         bekleyenler = durum.bekleyen_acil
     else:
@@ -57,7 +60,7 @@ def hamleler(durum: OyunDurumu) -> list:
 
 
 def uygula(durum: OyunDurumu, hamle) -> OyunDurumu:
-    """Hamleyi uygular ve yeni durumu dondurur, eski durum degismez (Hafta 6, slayt 12)."""
+    """Hamleyi uygular ve yeni durumu dondurur, eski durum degismez."""
     yeni_kaynaklar = dict(durum.bos_kaynaklar)
     yeni_acil = list(durum.bekleyen_acil)
     yeni_planli = list(durum.bekleyen_planli)
@@ -88,6 +91,7 @@ def uygula(durum: OyunDurumu, hamle) -> OyunDurumu:
         min_puan=yeni_min_puan,
     )
 
+
 def atama_yapabilir_mi(bos_kaynaklar: dict, bekleyenler: list) -> bool:
     """Bekleyen vakalardan en az biri atanabiliyorsa True dondurur."""
     for vaka in bekleyenler:
@@ -97,7 +101,7 @@ def atama_yapabilir_mi(bos_kaynaklar: dict, bekleyenler: list) -> bool:
 
 
 def bitti_mi(durum: OyunDurumu) -> bool:
-    """Oyunun bitip bitmedigini kontrol eder (Hafta 6, slayt 12)."""
+    """Oyunun bitip bitmedigini kontrol eder."""
     if durum.ust_uste_pas >= 2:
         return True
 
@@ -107,6 +111,6 @@ def bitti_mi(durum: OyunDurumu) -> bool:
 
 
 def fayda(durum: OyunDurumu) -> float:
-    """MAX'in puani eksi MIN'in puani (Hafta 6, slayt 12)."""
+    """MAX'in puani eksi MIN'in puani ."""
     return durum.max_puan - durum.min_puan
 
