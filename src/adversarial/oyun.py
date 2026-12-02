@@ -54,17 +54,7 @@ def hamleler(durum: OyunDurumu) -> list:
     sonuc.append(PAS)
     return sonuc
 
-from src.core.modeller import AcilVaka, PlanliOperasyon
 
-a1 = AcilVaka(1, 80.0, ["AMELIYATHANE", "CERRAHI_EKIP"])
-a2 = AcilVaka(2, 60.0, ["YBU_YATAGI"])
-p1 = PlanliOperasyon("P1", 70.0, ["AMELIYATHANE", "CERRAHI_EKIP"])
-p2 = PlanliOperasyon("P2", 50.0, ["YBU_YATAGI"])
-durum = baslangic_durumu(KaynakDurumu(1, 1, 1, [a1, a2], [p1, p2]))
-print(hamleler(durum))
-
-durum.bos_kaynaklar["AMELIYATHANE"] = 0
-print(hamleler(durum))
 
 def uygula(durum: OyunDurumu, hamle) -> OyunDurumu:
     """Hamleyi uygular ve yeni durumu dondurur, eski durum degismez (Hafta 6, slayt 12)."""
@@ -97,3 +87,26 @@ def uygula(durum: OyunDurumu, hamle) -> OyunDurumu:
         max_puan=yeni_max_puan,
         min_puan=yeni_min_puan,
     )
+
+def atama_yapabilir_mi(bos_kaynaklar: dict, bekleyenler: list) -> bool:
+    """Bekleyen vakalardan en az biri atanabiliyorsa True dondurur."""
+    for vaka in bekleyenler:
+        if kaynak_yeterli_mi(bos_kaynaklar, vaka.gereken_kaynak):
+            return True
+    return False
+
+
+def bitti_mi(durum: OyunDurumu) -> bool:
+    """Oyunun bitip bitmedigini kontrol eder (Hafta 6, slayt 12)."""
+    if durum.ust_uste_pas >= 2:
+        return True
+
+    max_oynar = atama_yapabilir_mi(durum.bos_kaynaklar, durum.bekleyen_acil)
+    min_oynar = atama_yapabilir_mi(durum.bos_kaynaklar, durum.bekleyen_planli)
+    return not max_oynar and not min_oynar
+
+
+def fayda(durum: OyunDurumu) -> float:
+    """MAX'in puani eksi MIN'in puani (Hafta 6, slayt 12)."""
+    return durum.max_puan - durum.min_puan
+
