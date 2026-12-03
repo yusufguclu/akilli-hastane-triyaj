@@ -73,7 +73,9 @@ def ileri_zincirleme(olgular, kurallar):
             kullanilan_olgular=list(secilen["kosullar"]),
             uretilen=uretilen,
             catisma_kumesi=[k["id"] for k in catisma_kumesi],
-            metin=secilen["aciklama"]
+            metin=secilen["aciklama"] + " " + secim_gerekcesi(
+    secilen, catisma_kumesi
+)
         ))
 
     return calisma_alani, adimlar
@@ -287,7 +289,7 @@ def tetkik_isteklerini_bul(tetkikler, on_tanilar,
             tetkik_kosulu = False
 
             for kosul in kural["kosullar"]:
-                if kosul.lstrip("!") in tetkik_olgulari:
+                if tetkige_bagli_mi(kosul, tetkik_olgulari, kurallar, set()):
                     tetkik_kosulu = True
 
             if not tetkik_kosulu:
@@ -398,3 +400,48 @@ def tani_koy(hasta, triyaj, esikler, kurallar):
         adim.adim = i + 1
 
     return sonuc
+
+def secim_gerekcesi(secilen, catisma_kumesi):
+    if len(catisma_kumesi) == 1:
+        return "Tek uygun kural."
+
+    digerleri = []
+
+    for kural in catisma_kumesi:
+        if kural["id"] != secilen["id"]:
+            digerleri.append(kural)
+
+    ikinci = catisma_coz(digerleri)
+
+    if secilen["oncelik"] > ikinci["oncelik"]:
+        return "Yuksek oncelik nedeniyle secildi."
+
+    if len(secilen["kosullar"]) > len(ikinci["kosullar"]):
+        return "Ozgulluk nedeniyle secildi."
+
+    return "Bilgi tabanindaki sira nedeniyle secildi."
+
+
+
+def tetkige_bagli_mi(olgu, tetkik_olgulari,
+                     kurallar, ziyaret_edilenler):
+    olgu = olgu.lstrip("!")
+
+    if olgu in tetkik_olgulari:
+        return True
+
+    if olgu in ziyaret_edilenler:
+        return False
+
+    ziyaret_edilenler = ziyaret_edilenler | {olgu}
+
+    for kural in kurallar:
+        if olgu in kural["sonuclar"]:
+            for kosul in kural["kosullar"]:
+                if tetkige_bagli_mi(
+                    kosul, tetkik_olgulari,
+                    kurallar, ziyaret_edilenler
+                ):
+                    return True
+
+    return False

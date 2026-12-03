@@ -443,3 +443,114 @@ def test_hayati_tehdit_tetkik_beklemez():
 
     assert sonuc.durum == "KESIN"
     assert sonuc.istenen_tetkikler == []
+
+
+def slayt_kurallari():
+    return [
+        {
+            "id": "K1",
+            "katman": 2,
+            "kosullar": ["yas_50_ustu", "tansiyon_yuksek"],
+            "sonuclar": ["akut_mi_suphesi"],
+            "oncelik": 50,
+            "aciklama": "Kalp krizi riski"
+        },
+        {
+            "id": "K2",
+            "katman": 3,
+            "kosullar": [
+                "gogus_agrisi_baski", "nefes_darligi"
+            ],
+            "sonuclar": ["acil_mudahale"],
+            "oncelik": 90,
+            "aciklama": "Risk artisi ve acil mudahale"
+        }
+    ]
+
+
+def test_slayt_ileri_zincirleme():
+    olgular = {
+        "yas_50_ustu",
+        "tansiyon_yuksek",
+        "gogus_agrisi_baski",
+        "nefes_darligi"
+    }
+
+    calisma_alani, adimlar = ileri_zincirleme(
+        olgular, slayt_kurallari()
+    )
+
+    assert "akut_mi_suphesi" in calisma_alani
+    assert "acil_mudahale" in calisma_alani
+    assert len(adimlar) == 2
+
+
+def test_slayt_geri_zincirleme():
+    olgular = {"yas_50_ustu", "tansiyon_yuksek"}
+
+    sonuc, eksikler, adimlar = geri_zincirleme(
+        "akut_mi_suphesi", olgular,
+        slayt_kurallari(), {}
+    )
+
+    assert sonuc is True
+    assert eksikler == []
+    assert adimlar[0].kural == "K1"
+
+
+def test_secim_gerekcesi():
+    olgular = {
+        "yas_50_ustu",
+        "tansiyon_yuksek",
+        "gogus_agrisi_baski",
+        "nefes_darligi"
+    }
+
+    calisma_alani, adimlar = ileri_zincirleme(
+        olgular, slayt_kurallari()
+    )
+
+    assert adimlar[0].kural == "K2"
+    assert "Yuksek oncelik" in adimlar[0].metin
+    assert adimlar[0].catisma_kumesi == ["K1", "K2"]
+
+
+
+def test_dolayli_eksik_tetkik():
+    esikler, kurallar = ornek_tani_verileri()
+
+    kurallar[1]["kosullar"] = ["A", "laboratuvar_bulgusu"]
+
+    kurallar.append({
+        "id": "K1-01",
+        "katman": 1,
+        "kosullar": ["troponin_yuksek"],
+        "sonuclar": ["laboratuvar_bulgusu"],
+        "oncelik": 50,
+        "aciklama": "Laboratuvar bulgusu"
+    })
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A"}, triyaj, Tetkikler(),
+        esikler, kurallar
+    )
+
+    assert sonuc.durum == "TETKIK_GEREKLI"
+    assert sonuc.istenen_tetkikler[0].tetkik == "troponin"
+
+
+def test_gereksiz_tetkik_istenmez():
+    esikler, kurallar = ornek_tani_verileri()
+
+    kurallar[1]["kosullar"].append("B")
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A"}, triyaj, Tetkikler(),
+        esikler, kurallar
+    )
+
+    assert sonuc.istenen_tetkikler == []
