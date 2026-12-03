@@ -1,4 +1,5 @@
-
+from src.logic.aciklama import neden, nasil
+from src.core.modeller import CikarimAdimi
 from src.logic.cikarim import catisma_coz, ileri_zincirleme, geri_zincirleme 
 
 
@@ -184,3 +185,61 @@ def test_geri_zincirleme_dongu():
     )
 
     assert sonuc is False
+
+def test_neden():
+    adimlar = [
+        CikarimAdimi(
+            adim=1,
+            kural="K1",
+            kullanilan_olgular=["A"],
+            uretilen=["B"]
+        ),
+        CikarimAdimi(
+            adim=2,
+            kural="K2",
+            kullanilan_olgular=["B"],
+            uretilen=["C"]
+        ),
+        CikarimAdimi(
+            adim=3,
+            kural="K3",
+            kullanilan_olgular=["A"],
+            uretilen=["D"]
+        )
+    ]
+
+    aciklamalar = neden("C", adimlar)
+
+    assert len(aciklamalar) == 2
+    assert "K2" in aciklamalar[0]
+    assert "K1" in aciklamalar[1]
+
+
+def test_nasil():
+    adimlar = [
+        CikarimAdimi(
+            adim=1,
+            kural="K1",
+            kullanilan_olgular=["A"],
+            uretilen=["B"],
+            catisma_kumesi=["K1", "K2"]
+        ),
+        CikarimAdimi(
+            adim=2,
+            kural="K2",
+            kullanilan_olgular=["B"],
+            uretilen=["C"]
+        )
+    ]
+
+    aciklamalar = nasil("C", adimlar)
+
+    assert len(aciklamalar) == 2
+    assert "K1" in aciklamalar[0]
+    assert "K2" in aciklamalar[1]
+    assert "Catisma kumesi" in aciklamalar[0]
+
+
+def test_bos_aciklama():
+    assert neden("A", []) == []
+    assert nasil("A", []) == []
