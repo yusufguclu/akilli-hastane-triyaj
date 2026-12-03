@@ -1,4 +1,4 @@
-from src.core.modeller import CikarimAdimi
+from src.core.modeller import CikarimAdimi, RENKLER, TaniSonucu
 def catisma_coz(catisma_kumesi):
     if not catisma_kumesi:
         return None
@@ -155,3 +155,97 @@ def geri_zincirleme(hipotez, olgular, kurallar, eksikler):
         kaydedilenler.add(kural["id"])
 
     return sonuc, eksik_tetkikler, adimlar
+
+def on_tanilari_bul(kurallar, adimlar):
+    ateslenenler = []
+
+    for adim in adimlar:
+        ateslenenler.append(adim.kural)
+
+    tani_kurallari = []
+
+    for kural in kurallar:
+        if kural["katman"] == 2 and kural["id"] in ateslenenler:
+            tani_kurallari.append(kural)
+
+    on_tanilar = []
+
+    while tani_kurallari:
+        secilen = catisma_coz(tani_kurallari)
+
+        for sonuc in secilen["sonuclar"]:
+            if sonuc not in on_tanilar:
+                on_tanilar.append(sonuc)
+
+        tani_kurallari.remove(secilen)
+
+    return on_tanilar
+
+
+def karar_olgularini_ayir(olgular, ilk_renk):
+    hedefler = []
+    gereken_kaynak = []
+    son_renk = ilk_renk
+
+    for olgu in sorted(olgular):
+        if olgu.startswith("hedef="):
+            hedefler.append(olgu.split("=")[1])
+
+        elif olgu.startswith("kaynak="):
+            gereken_kaynak.append(olgu.split("=")[1])
+
+        elif olgu.startswith("renk="):
+            renk = olgu.split("=")[1]
+
+            if RENKLER.index(renk) > RENKLER.index(son_renk):
+                son_renk = renk
+
+    return hedefler, gereken_kaynak, son_renk
+
+
+
+def tani_sonucu_olustur(calisma_alani, adimlar, kurallar,
+                       triyaj, durum, istenen_tetkikler):
+
+    on_tanilar = on_tanilari_bul(kurallar, adimlar)
+
+    hedefler, kaynaklar, son_renk = karar_olgularini_ayir(
+        calisma_alani, triyaj.renk
+    )
+
+    karar_kurallari = []
+    ateslenenler = []
+
+    for adim in adimlar:
+        ateslenenler.append(adim.kural)
+
+    for kural in kurallar:
+        if kural["katman"] == 3 and kural["id"] in ateslenenler:
+            for sonuc in kural["sonuclar"]:
+                if sonuc.startswith("hedef="):
+                    karar_kurallari.append(kural)
+                    break
+
+    hedef_unite = None
+    gereken_kaynak = []
+
+    if karar_kurallari:
+        secilen = catisma_coz(karar_kurallari)
+
+        for sonuc in secilen["sonuclar"]:
+            if sonuc.startswith("hedef="):
+                hedef_unite = sonuc.split("=")[1]
+
+            elif sonuc.startswith("kaynak="):
+                gereken_kaynak.append(sonuc.split("=")[1])
+
+    return TaniSonucu(
+        durum=durum,
+        on_tanilar=on_tanilar,
+        hedef_unite=hedef_unite,
+        gereken_kaynak=gereken_kaynak,
+        son_renk=son_renk,
+        turetilen_olgular=sorted(calisma_alani),
+        aciklama=adimlar,
+        istenen_tetkikler=istenen_tetkikler
+    )
