@@ -3,8 +3,8 @@
 from dataclasses import fields
 
 from src.core.modeller import (
-    BELIRTI_SECENEKLERI, TETKIK_BILGISI, UNITELER, VITAL_ARALIKLARI,
-    Belirtiler, Hasta, VitalBulgular, aciliyetten_renk, tetkik_alanlari,
+    BELIRTI_SECENEKLERI, TETKIK_BILGISI, TETKIK_SECENEKLERI, UNITELER, VITAL_ARALIKLARI,
+    Belirtiler, Hasta, Tetkikler, VitalBulgular, aciliyetten_renk, tetkik_alanlari,
 )
 
 
@@ -45,6 +45,11 @@ def test_secenekli_belirtilerin_varsayilani_ilk_secenek():
     varsayilan = Belirtiler()
     for alan, secenekler in BELIRTI_SECENEKLERI.items():
         assert getattr(varsayilan, alan) == secenekler[0]
+
+
+def test_tetkik_secenekleri_metin_alanlarini_kapsar():
+    metin_alanlari = [f.name for f in fields(Tetkikler) if f.type == str | None]
+    assert sorted(metin_alanlari) == sorted(TETKIK_SECENEKLERI.keys())
 
 
 def test_aciliyetten_renk_esikleri():

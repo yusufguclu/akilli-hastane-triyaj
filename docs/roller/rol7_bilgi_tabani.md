@@ -1,6 +1,6 @@
 # Rol 7 — Mantıksal Bilgi Tabanı Mühendisi
 
-> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve açıklamalı yaz; öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
+> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve az yorumla yaz; açıklamayı öğrenciye sohbette yap, öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
 > Tıbbi eşikler eğitim amaçlıdır; gerçek klinik ölçütlere (SIRS, qSOFA, FAST, şok indeksi) dayandırılır ama basitleştirilir.
 
 ## 1. Görevin özeti

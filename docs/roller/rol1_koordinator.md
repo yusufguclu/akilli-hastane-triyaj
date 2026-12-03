@@ -1,6 +1,6 @@
 # Rol 1 — Proje Koordinatörü & Sistem Mimarı
 
-> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve açıklamalı yaz; öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
+> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve az yorumla yaz; açıklamayı öğrenciye sohbette yap, öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
 
 ## 1. Görevin özeti
 
@@ -27,20 +27,35 @@
 `docs/VERI_SOZLESMELERI.md` Bölüm 8'deki akışı uygular. Bu, Hafta 2'deki **hedef tabanlı ajan**dır:
 
 ```
+hasta, gizli, gercek_tani = senaryo_uret(tohum);  hastane = hastane_durumu_uret(tohum)
 konum = hasta.giris_noktasi
-1. rota(konum → ACIL)                        # M2
-2. triyaj = bulanik_triyaj(hasta)             # M5
-3. tani = cikarim(hasta, triyaj)              # M4 (ileri zincirleme)
+1. rota(konum → ACIL)                                        # M2, A*
+2. triyaj = triyaj_yap(hasta)                                 # M5
+3. tani = tani_koy(hasta, triyaj, ...)                        # M4 (hayati tehditte zaten KESIN döner)
 4. tur = 0
-   while tani.durum == "TETKIK_GEREKLI" and tur < 2 and not hayati_tehdit:
-       unite = tani.istenen_tetkikler[0].unite
-       rota(konum → unite); bekle(tetkik süresi)    # M2
-       hasta.tetkikler'e gizli sonucu aç            # algılama eylemi
-       tani = cikarim(hasta, triyaj); tur += 1      # M4
-5. if tani.gereken_kaynak: karar = kaynak_oyunu(...)  # M3
-6. rota(konum → tani.hedef_unite)               # M2
-7. SenaryoSonucu döndür
+   while tani.durum == "TETKIK_GEREKLI" and tur < MAX_TETKIK_TURU:
+       unite, tetkikler = siradaki_tetkikler(tani, hasta)
+       if unite is None: break
+       rota(konum → unite)                                    # M2 (ACIL'deyse yol yok)
+       bekleme = tetkikleri_ac(hasta, gizli, tetkikler)       # algılama eylemi
+       tani = tani_koy(hasta, triyaj, ...); tur += 1          # M4
+5. if tani.gereken_kaynak:
+       durum = kaynak_durumu_olustur(hastane, hasta, oyun_aciliyeti(triyaj, tani), tani.gereken_kaynak)
+       karar = en_iyi_hamle_alfabeta(...)                     # M3
+6. rota(konum → tani.hedef_unite)                             # M2
+7. SenaryoSonucu(toplam_sure_sn=toplam_sure_hesapla(...), tani_dogru_mu=tani_dogru_mu(...))
 ```
+
+**Yazılmış yardımcılar** (`src/pipeline.py`, testleri `tests/test_pipeline.py`):
+
+| Fonksiyon | Karar |
+|---|---|
+| `siradaki_tetkikler` | İlk eksik tetkiğin ünitesine gidilir, **o ünitedeki tüm eksik tetkikler** aynı turda yapılır. Yapılmış tetkik tekrar istenmez. |
+| `tetkikleri_ac` | Gizli değerler hastaya yazılır; bekleme = o ünitedeki **en uzun** tetkik süresi (aynı anda yapılır). Gizli değer yoksa (GUI formu) açılmaz. |
+| `oyun_aciliyeti` | Kural tabanı rengi yükselttiyse aciliyet o rengin eşiğine çekilir (KIRMIZI → en az 70). Hiç düşürülmez. |
+| `kaynak_durumu_olustur` | Hastane yüküne yeni hastayı ekleyen **yeni** `KaynakDurumu`; hastane nesnesi değişmez. |
+| `toplam_sure_hesapla` | Bulunan yolların maliyeti + bekleme süreleri (algoritmanın `sure_ms`'i dahil değil). |
+| `tani_dogru_mu` | Son turun **birinci** ön tanısı = gerçek tanı. Gerçek tanı yoksa `None`. |
 
 ## 4. PR inceleme kontrol listesi
 
@@ -48,7 +63,7 @@ konum = hasta.giris_noktasi
 - [ ] `modeller.py`'deki tipleri doğru kullanıyor mu? Başka modülü import ediyor mu? (etmemeli)
 - [ ] Hazır algoritma kütüphanesi var mı? (olmamalı)
 - [ ] Slayt testi var mı ve geçiyor mu? (`.venv\Scripts\python -m pytest`)
-- [ ] İsimler ASCII ve Türkçe mi? Docstring'de slayt referansı var mı?
+- [ ] İsimler ASCII ve Türkçe mi? Kodda slayt atfı (ör. "Hafta 4 slaytı") **yok** mu?
 - [ ] Commit'ler küçük ve anlamlı mı?
 
 ## 5. Öğrenme planı (ayrı sohbetler)

@@ -1,6 +1,6 @@
 # Rol 5 — Rekabetçi Arama & Minimax
 
-> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve açıklamalı yaz; öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
+> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve az yorumla yaz; açıklamayı öğrenciye sohbette yap, öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
 
 ## 1. Görevin özeti
 

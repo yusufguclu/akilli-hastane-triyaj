@@ -27,7 +27,9 @@ uçtan uca bir sistem. Teslim: GitHub deposu, teknik rapor, canlı demo, sözlü
    `open_list`, `closed_list`, "genişletilen düğüm sayısı (hedef dahil)", f(n) = g(n) + h(n), h_SLD, Manhattan,
    e(p) statik değerlendirme, alpha/beta, bilgi tabanı / olgular / çıkarım motoru / çalışma alanı / açıklama modülü,
    bulanıklaştırma / Mamdani min-max / centroid.
-3. **Sade, ders tarzı kod yaz.** Kısa fonksiyonlar, açık değişken isimleri, Türkçe yorum ve docstring.
+3. **Sade, ders tarzı kod yaz.** Kısa fonksiyonlar, açık değişken isimleri.
+   **Yorum yalnızca gerektiği yerde** (birim, izin verilen değerler, açık olmayan bir karar); kodun zaten
+   söylediğini tekrar eden yorum ve uzun docstring yazma. Açıklamayı kodda değil, öğrenciye sohbette yap.
    Kaçın: gereksiz soyutlama, sınıf hiyerarşileri, dekoratörler, metaclass, karmaşık tek satırlık ifadeler,
    "akıllıca" kısaltmalar. Bir 2. sınıf öğrencisinin okuyup anlayacağı kod hedeflenir.
 4. **Hazır algoritma kütüphanesi yasak.** Algoritma çekirdeğinde yalnızca Python standart kütüphanesi:
@@ -36,7 +38,7 @@ uçtan uca bir sistem. Teslim: GitHub deposu, teknik rapor, canlı demo, sözlü
    (Streamlit ve matplotlib yalnızca arayüz/çizim içindir.)
 5. **Sözleşmeye uy.** Modüller arası veri tipleri `src/core/modeller.py`'de ve `docs/VERI_SOZLESMELERI.md`'de tanımlı.
    Yeni alan eklemek veya bir tipi değiştirmek gerekiyorsa **kendin değiştirme** — öğrenciye "Rol 1'e önerin" de.
-6. **Her fonksiyonun docstring'inde** ilgili ders slaytını an (ör. `Hafta 4, UCS iyileştirme slaytı`).
+6. **Kodda (yorum ve docstring'lerde) ders slaytlarına atıf yapma** (ör. "Hafta 4 slaytı" yazma). Yorumlar kodun ne yaptığını kendi cümleleriyle açıklar.
 
 ## 3. Değişmez proje kuralları
 
