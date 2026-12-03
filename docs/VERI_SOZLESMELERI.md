@@ -252,7 +252,7 @@ Girdi: `Graf`, `baslangic`, `hedef`, `algoritma` (`"BFS"`, `"DFS"`/`"IDS"`, `"UC
 | `triyaj` | TriyajSonucu |
 | `tani_gecmisi` | Her çıkarım turunun TaniSonucu'su (ilk tur, tetkik sonrası tur, ...) |
 | `kaynak_karari` | KaynakKarari (kaynak gerekiyorsa) |
-| `yolculuk` | Bacak listesi: `[{"nereden", "nereye", "amac", "aramalar": {algoritma: AramaSonucu}, "bekleme_sn"}]` |
+| `yolculuk` | Bacak listesi: `[{"nereden", "nereye", "amac", "arama": AramaSonucu (A*), "bekleme_sn"}]`. Altı algoritmanın karşılaştırması GUI'deki Arama Laboratuvarı sayfasında yapılır |
 | `toplam_sure_sn` | Tüm yol + bekleme süreleri |
 | `kapali_kenarlar` | Dinamik ortam senaryosu için |
 | `gercek_tani` | Senaryo üretecinin gizli tuttuğu doğru tanı (değerlendirme için) |

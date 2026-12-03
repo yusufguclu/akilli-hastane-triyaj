@@ -57,6 +57,16 @@ TETKIK_BILGISI = {
 }
 
 
+TETKIK_SECENEKLERI = {
+    "idrar_tahlili": ["normal", "enfeksiyon", "kan", "keton"],
+    "ekg": ["normal", "st_yukselmesi", "aritmi"],
+    "bt_beyin": ["normal", "kanama", "iskemi"],
+    "bt_anjiyo_toraks": ["normal", "emboli"],
+    "akciger_grafisi": ["normal", "infiltrasyon"],
+    "usg_batin": ["normal", "apandisit", "tas", "safra_kesesi"],
+}
+
+
 def aciliyetten_renk(aciliyet):
     if aciliyet >= KIRMIZI_ESIGI:
         return "KIRMIZI"
@@ -139,12 +149,12 @@ class Tetkikler:
     laktat: float | None = None            # mmol/L
     kan_sekeri: float | None = None        # mg/dL
     hemoglobin: float | None = None        # g/dL
-    idrar_tahlili: str | None = None       # normal | enfeksiyon | kan | keton
-    ekg: str | None = None                 # normal | st_yukselmesi | aritmi
-    bt_beyin: str | None = None            # normal | kanama | iskemi
-    bt_anjiyo_toraks: str | None = None    # normal | emboli
-    akciger_grafisi: str | None = None     # normal | infiltrasyon
-    usg_batin: str | None = None           # normal | apandisit | tas | safra_kesesi
+    idrar_tahlili: str | None = None
+    ekg: str | None = None
+    bt_beyin: str | None = None
+    bt_anjiyo_toraks: str | None = None
+    akciger_grafisi: str | None = None
+    usg_batin: str | None = None
 
 
 @dataclass
@@ -271,7 +281,7 @@ class YolculukBacagi:
     nereden: str
     nereye: str
     amac: str
-    aramalar: dict = field(default_factory=dict)             # {algoritma: AramaSonucu}
+    arama: AramaSonucu | None = None
     bekleme_sn: int = 0
 
 

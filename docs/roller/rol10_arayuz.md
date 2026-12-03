@@ -37,8 +37,11 @@
 ## 5. Senaryo üreteci
 
 ```python
-senaryo_uret(tohum=None) -> (gorunen_hasta: Hasta, gizli_tetkikler: Tetkikler, gercek_tani: str)
+senaryo_uret(tohum=None, tani=None) -> (gorunen_hasta: Hasta, gizli_tetkikler: Tetkikler, gercek_tani: str)
 ```
+
+**Durum:** Rol 1 yazdı (`src/senaryo.py`). `tani` verilirse o tanıdan senaryo üretir (demo için belirli bir vaka seçmek).
+Tetkik formu için seçenekler `modeller.TETKIK_SECENEKLERI`'nde.
 
 Rastgele bir gerçek tanı seçer (`docs/VERI_SOZLESMELERI.md` Bölüm 4.2), o tanıya uygun vital/belirti/öykü üretir (biraz gürültüyle),
 tetkik sonuçlarını **gizli** tutar. `tohum` verilirse aynı senaryo tekrar üretilir (demo provası için önemli).
