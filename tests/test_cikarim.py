@@ -1,6 +1,15 @@
+
+from src.logic.cikarim import (
+    catisma_coz,
+    ileri_zincirleme,
+    geri_zincirleme,
+    on_tanilari_bul,
+    karar_olgularini_ayir,
+    tani_sonucu_olustur
+)
 from src.logic.aciklama import neden, nasil
-from src.core.modeller import CikarimAdimi
-from src.logic.cikarim import catisma_coz, ileri_zincirleme, geri_zincirleme 
+from src.core.modeller import CikarimAdimi, TriyajSonucu
+
 
 
 def test_oncelik():
@@ -243,3 +252,111 @@ def test_nasil():
 def test_bos_aciklama():
     assert neden("A", []) == []
     assert nasil("A", []) == []
+
+
+
+def test_on_tani_siralamasi():
+    kurallar = [
+        {
+            "id": "K2-01",
+            "katman": 2,
+            "kosullar": ["A"],
+            "sonuclar": ["tani_a"],
+            "oncelik": 50,
+            "aciklama": "Tani A"
+        },
+        {
+            "id": "K2-02",
+            "katman": 2,
+            "kosullar": ["B"],
+            "sonuclar": ["tani_b"],
+            "oncelik": 90,
+            "aciklama": "Tani B"
+        }
+    ]
+
+    olgular, adimlar = ileri_zincirleme({"A", "B"}, kurallar)
+
+    assert on_tanilari_bul(kurallar, adimlar) == [
+        "tani_b", "tani_a"
+    ]
+
+
+def test_karar_olgulari():
+    olgular = {
+        "sepsis_suphesi",
+        "hedef=YBU",
+        "kaynak=YBU_YATAGI",
+        "renk=KIRMIZI"
+    }
+
+    hedefler, kaynaklar, renk = karar_olgularini_ayir(
+        olgular, "SARI"
+    )
+
+    assert hedefler == ["YBU"]
+    assert kaynaklar == ["YBU_YATAGI"]
+    assert renk == "KIRMIZI"
+
+
+def test_renk_dusurulmez():
+    hedefler, kaynaklar, renk = karar_olgularini_ayir(
+        {"renk=YESIL"}, "KIRMIZI"
+    )
+
+    assert renk == "KIRMIZI"
+
+
+
+def test_tani_sonucu():
+    kurallar = [
+        {
+            "id": "K2-01",
+            "katman": 2,
+            "kosullar": ["A"],
+            "sonuclar": ["tani_a"],
+            "oncelik": 80,
+            "aciklama": "On tani olusturuldu"
+        },
+        {
+            "id": "K3-01",
+            "katman": 3,
+            "kosullar": ["tani_a"],
+            "sonuclar": [
+                "hedef=YBU",
+                "kaynak=YBU_YATAGI",
+                "renk=KIRMIZI"
+            ],
+            "oncelik": 90,
+            "aciklama": "Yonlendirme karari"
+        }
+    ]
+
+    olgular, adimlar = ileri_zincirleme({"A"}, kurallar)
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_sonucu_olustur(
+        olgular, adimlar, kurallar,
+        triyaj, "KESIN", []
+    )
+
+    assert sonuc.on_tanilar == ["tani_a"]
+    assert sonuc.hedef_unite == "YBU"
+    assert sonuc.gereken_kaynak == ["YBU_YATAGI"]
+    assert sonuc.son_renk == "KIRMIZI"
+    assert sonuc.durum == "KESIN"
+    assert len(sonuc.aciklama) == 2
+
+
+def test_tani_bulunamadi():
+    triyaj = TriyajSonucu(aciliyet=30, renk="YESIL")
+
+    sonuc = tani_sonucu_olustur(
+        {"A"}, [], [], triyaj, "TETKIK_GEREKLI", []
+    )
+
+    assert sonuc.on_tanilar == []
+    assert sonuc.hedef_unite is None
+    assert sonuc.gereken_kaynak == []
+    assert sonuc.son_renk == "YESIL"
