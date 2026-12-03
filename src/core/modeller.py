@@ -1,48 +1,22 @@
-"""
-Ortak veri tipleri (modüller arası sözleşme).
-
-Bu dosya projedeki tüm modüllerin birbirine veri aktarırken kullandığı tipleri tanımlar.
-Açıklamalar ve gerekçeler için: docs/VERI_SOZLESMELERI.md
-
-Kurallar:
-- Modüller birbirini import etmez; sadece bu dosyayı (ve core/graf.py'yi) kullanır.
-- Ölçülmemiş / yapılmamış değer = None.
-- Süre ve yol maliyeti birimi: saniye.
-
-Sorumlu: Rol 1. Bu dosyada değişiklik gerekiyorsa Rol 1'e önerin.
-"""
+"""Modüller arası ortak veri tipleri. Ayrıntı: docs/VERI_SOZLESMELERI.md"""
 
 from dataclasses import dataclass, field, fields
 
 
-# ---------------------------------------------------------------------------
-# Sabitler (her modülün aynı isimleri kullanması için)
-# ---------------------------------------------------------------------------
-
-# Hastane haritasındaki hedef üniteler (Rol 2'nin graf düğüm kimlikleriyle aynı olmalı)
 UNITELER = [
     "ACIL", "AMELIYATHANE", "YBU", "RADYOLOJI", "LABORATUVAR",
     "POLIKLINIK", "ECZANE", "ANJIYO",
 ]
-
-# Hastanın hastaneye girebileceği noktalar
 GIRIS_NOKTALARI = ["AMBULANS_RAMPASI", "ANA_GIRIS", "HELIPAD"]
-
-# Minimax oyununda paylaşılan kıt kaynaklar
 KAYNAK_TURLERI = ["YBU_YATAGI", "AMELIYATHANE", "CERRAHI_EKIP"]
-
-# Türkiye acil servis renk kodu mantığı
 RENKLER = ["YESIL", "SARI", "KIRMIZI"]
 
-# Aciliyet (0-100) -> renk eşikleri: < 40 YESIL, 40-70 SARI, >= 70 KIRMIZI
 SARI_ESIGI = 40.0
 KIRMIZI_ESIGI = 70.0
 
-# Kural tabanının tanı durumu
 DURUM_KESIN = "KESIN"
 DURUM_TETKIK_GEREKLI = "TETKIK_GEREKLI"
 
-# Vital bulguların geçerli aralıkları (GUI formu ve doğrulama için)
 VITAL_ARALIKLARI = {
     "ates": (34.0, 42.0),
     "nabiz": (30, 200),
@@ -54,7 +28,7 @@ VITAL_ARALIKLARI = {
     "agri": (0, 10),
 }
 
-# Seçenekli belirtilerin alabileceği değerler (ilk değer varsayılandır)
+# Her listenin ilk değeri varsayılandır.
 BELIRTI_SECENEKLERI = {
     "gogus_agrisi": ["yok", "baski", "batici"],
     "kusma": ["yok", "var", "kanli"],
@@ -65,7 +39,7 @@ BELIRTI_SECENEKLERI = {
     "travma": ["yok", "hafif", "ciddi"],
 }
 
-# Her tetkiğin yapıldığı ünite ve süresi (saniye). Tetkikler sınıfındaki alanlarla birebir aynı olmalı.
+# Anahtarlar Tetkikler sınıfının alanlarıyla birebir aynı olmalı.
 TETKIK_BILGISI = {
     "troponin":         {"unite": "LABORATUVAR", "sure_sn": 900},
     "d_dimer":          {"unite": "LABORATUVAR", "sure_sn": 900},
@@ -84,7 +58,6 @@ TETKIK_BILGISI = {
 
 
 def aciliyetten_renk(aciliyet):
-    """Aciliyet katsayısını (0-100) triyaj rengine çevirir."""
     if aciliyet >= KIRMIZI_ESIGI:
         return "KIRMIZI"
     if aciliyet >= SARI_ESIGI:
@@ -92,26 +65,20 @@ def aciliyetten_renk(aciliyet):
     return "YESIL"
 
 
-# ---------------------------------------------------------------------------
-# Hasta (tüm sistemin ortak girdisi) — VERI_SOZLESMELERI.md Bölüm 2
-# ---------------------------------------------------------------------------
-
 @dataclass
 class VitalBulgular:
-    """Sayısal vital bulgular. Hepsi zorunludur (triyaj masasında hemen ölçülür)."""
     ates: float               # °C
     nabiz: int                # atım/dk
-    tansiyon_sistolik: int    # mmHg (büyük tansiyon)
-    tansiyon_diastolik: int   # mmHg (küçük tansiyon)
+    tansiyon_sistolik: int    # mmHg
+    tansiyon_diastolik: int   # mmHg
     solunum_sayisi: int       # nefes/dk
-    spo2: int                 # % (kandaki oksijen doygunluğu)
-    gks: int                  # Glasgow Koma Skalası, 3-15 (15 = tamamen bilinçli)
+    spo2: int                 # %
+    gks: int                  # Glasgow Koma Skalası, 3-15
     agri: int                 # 0-10
 
 
 @dataclass
 class Belirtiler:
-    """Hastanın şikayetleri. Varsayılan: hiçbir belirti yok."""
     gogus_agrisi: str = "yok"
     agri_yayilimi_sol_kol_cene: bool = False
     nefes_darligi: bool = False
@@ -150,7 +117,6 @@ class Belirtiler:
 
 @dataclass
 class Oyku:
-    """Hastanın geçmiş hastalıkları ve risk faktörleri."""
     diyabet: bool = False
     hipertansiyon: bool = False
     kalp_hastaligi: bool = False
@@ -165,12 +131,7 @@ class Oyku:
 
 @dataclass
 class Tetkikler:
-    """
-    Tahlil ve görüntüleme sonuçları. None = henüz yapılmadı.
-
-    Hastaneye gelişte çoğu tetkik bilinmez; hasta ilgili üniteye gidince sonuç "açılır".
-    Bu, ortamın kısmi gözlemlenebilir olmasının somut örneğidir (Modül 1).
-    """
+    """None: tetkik henüz yapılmadı."""
     troponin: float | None = None          # ng/mL
     d_dimer: float | None = None           # µg/mL
     lokosit: float | None = None           # x10^3/µL
@@ -178,89 +139,75 @@ class Tetkikler:
     laktat: float | None = None            # mmol/L
     kan_sekeri: float | None = None        # mg/dL
     hemoglobin: float | None = None        # g/dL
-    idrar_tahlili: str | None = None       # "normal", "enfeksiyon", "kan", "keton"
-    ekg: str | None = None                 # "normal", "st_yukselmesi", "aritmi"
-    bt_beyin: str | None = None            # "normal", "kanama", "iskemi"
-    bt_anjiyo_toraks: str | None = None    # "normal", "emboli"
-    akciger_grafisi: str | None = None     # "normal", "infiltrasyon"
-    usg_batin: str | None = None           # "normal", "apandisit", "tas", "safra_kesesi"
+    idrar_tahlili: str | None = None       # normal | enfeksiyon | kan | keton
+    ekg: str | None = None                 # normal | st_yukselmesi | aritmi
+    bt_beyin: str | None = None            # normal | kanama | iskemi
+    bt_anjiyo_toraks: str | None = None    # normal | emboli
+    akciger_grafisi: str | None = None     # normal | infiltrasyon
+    usg_batin: str | None = None           # normal | apandisit | tas | safra_kesesi
 
 
 @dataclass
 class Hasta:
-    """Sisteme giren hasta. Dört gruptan oluşur: vital, belirtiler, öykü, tetkikler."""
     id: int
     yas: int
-    cinsiyet: str                # "K" veya "E"
-    giris_noktasi: str           # GIRIS_NOKTALARI'ndan biri
+    cinsiyet: str                # "K" | "E"
+    giris_noktasi: str
     vital: VitalBulgular
     belirtiler: Belirtiler = field(default_factory=Belirtiler)
     oyku: Oyku = field(default_factory=Oyku)
     tetkikler: Tetkikler = field(default_factory=Tetkikler)
 
 
-# ---------------------------------------------------------------------------
-# M5 — Bulanık triyaj çıktısı (Bölüm 3)
-# ---------------------------------------------------------------------------
-
 @dataclass
 class TriyajSonucu:
-    aciliyet: float                                          # 0-100, centroid sonucu
-    renk: str                                                # RENKLER'den biri
-    uyelik_dereceleri: dict = field(default_factory=dict)    # {"ates": {"normal": 0.0, "hafif": 0.3, ...}, ...}
-    kural_gucleri: list = field(default_factory=list)        # [{"kural": "R3", "guc": 0.3, "cikis_terimi": "orta"}, ...]
-    birlesik_cikis: list = field(default_factory=list)       # [(x, mu), ...] — GUI grafiği için
+    aciliyet: float                                          # 0-100
+    renk: str
+    uyelik_dereceleri: dict = field(default_factory=dict)
+    kural_gucleri: list = field(default_factory=list)
+    birlesik_cikis: list = field(default_factory=list)       # [(x, mu), ...]
 
-
-# ---------------------------------------------------------------------------
-# M4 — Kural tabanlı tanı çıktısı (Bölüm 4)
-# ---------------------------------------------------------------------------
 
 @dataclass
 class CikarimAdimi:
-    """Çıkarım motorunun bir adımı. Açıklama modülü bu kayıtlardan 'neden?' cevabını üretir."""
     adim: int
-    kural: str                                               # kural kimliği, ör. "K2-07"
+    kural: str
     kullanilan_olgular: list = field(default_factory=list)
     uretilen: list = field(default_factory=list)
-    catisma_kumesi: list = field(default_factory=list)       # bu turda tetiklenen tüm kural kimlikleri
+    catisma_kumesi: list = field(default_factory=list)
     metin: str = ""
 
 
 @dataclass
 class IstenenTetkik:
-    tetkik: str      # TETKIK_BILGISI anahtarlarından biri
-    unite: str       # tetkiğin yapıldığı ünite
-    neden: str       # ör. "akut_mi_suphesi'ni doğrulamak için"
+    tetkik: str
+    unite: str
+    neden: str
 
 
 @dataclass
 class TaniSonucu:
-    durum: str                                               # DURUM_KESIN veya DURUM_TETKIK_GEREKLI
+    durum: str
     on_tanilar: list = field(default_factory=list)           # öncelik sırasıyla
-    hedef_unite: str | None = None                           # UNITELER'den biri
-    gereken_kaynak: list = field(default_factory=list)       # KAYNAK_TURLERI'nden
-    son_renk: str | None = None                              # kural düzeltmesi sonrası nihai renk
-    turetilen_olgular: list = field(default_factory=list)    # çalışma alanındaki tüm olgular
-    aciklama: list = field(default_factory=list)             # [CikarimAdimi, ...]
-    istenen_tetkikler: list = field(default_factory=list)    # [IstenenTetkik, ...]
+    hedef_unite: str | None = None
+    gereken_kaynak: list = field(default_factory=list)
+    son_renk: str | None = None
+    turetilen_olgular: list = field(default_factory=list)
+    aciklama: list = field(default_factory=list)
+    istenen_tetkikler: list = field(default_factory=list)
 
-
-# ---------------------------------------------------------------------------
-# M3 — Kaynak paylaşımı (Bölüm 5)
-# ---------------------------------------------------------------------------
 
 @dataclass
 class AcilVaka:
     id: int
-    aciliyet: float                                          # M5'ten gelen 0-100
+    aciliyet: float
     gereken_kaynak: list = field(default_factory=list)
 
 
 @dataclass
 class PlanliOperasyon:
     id: str
-    oncelik: float                                           # 0-100
+    oncelik: float
     gereken_kaynak: list = field(default_factory=list)
 
 
@@ -269,8 +216,8 @@ class KaynakDurumu:
     bos_ybu_yatagi: int
     bos_ameliyathane: int
     musait_cerrahi_ekip: int
-    acil_vakalar: list = field(default_factory=list)         # [AcilVaka, ...]
-    planli_operasyonlar: list = field(default_factory=list)  # [PlanliOperasyon, ...]
+    acil_vakalar: list = field(default_factory=list)
+    planli_operasyonlar: list = field(default_factory=list)
 
 
 @dataclass
@@ -284,78 +231,62 @@ class BudamaIstatistigi:
 
 @dataclass
 class KaynakKarari:
-    atamalar: dict = field(default_factory=dict)             # {vaka_id: [kaynak, ...], ...}
+    atamalar: dict = field(default_factory=dict)             # {vaka_id: [kaynak, ...]}
     en_iyi_hamle: object = None
     minimax_degeri: float = 0.0
     istatistik: BudamaIstatistigi | None = None
 
 
-# ---------------------------------------------------------------------------
-# M2 — Arama (Bölüm 6)
-# ---------------------------------------------------------------------------
-
 @dataclass
 class ListeElemani:
-    """
-    OPEN listesindeki bir düğüm kaydı.
-
-    Slayttaki gösterimler: UCS'de "A(1)", A*'da "A 3 + 10.4 = 13.4".
-    Bilgisiz aramada h ve f kullanılmaz (None kalır); UCS'de f = g; Greedy'de f = h; A*'da f = g + h.
-    """
+    """OPEN listesindeki kayıt. UCS: f = g, Greedy: f = h, A*: f = g + h."""
     dugum: str
-    g: float = 0.0               # başlangıçtan bu düğüme kadarki gerçek maliyet
-    h: float | None = None       # sezgisel tahmin (sadece Greedy ve A*)
-    f: float | None = None       # sıralamada kullanılan değer
-    ata: str | None = None       # bu düğüme hangi düğümden gelindi (yolu geri çıkarmak için)
+    g: float = 0.0
+    h: float | None = None
+    f: float | None = None
+    ata: str | None = None
 
 
 @dataclass
 class AramaAdimi:
-    """Bir genişletme anındaki OPEN ve CLOSED listeleri (slayttaki tablo satırı)."""
     genisletilen: str
-    open_list: list = field(default_factory=list)      # [ListeElemani, ...] — kuyruktaki sırasıyla
-    closed_list: list = field(default_factory=list)    # [düğüm kimliği, ...] — genişletilmiş düğümler
+    open_list: list = field(default_factory=list)
+    closed_list: list = field(default_factory=list)
 
 
 @dataclass
 class AramaSonucu:
-    """Altı arama algoritmasının (BFS, DFS, IDS, UCS, Greedy, A*) hepsi bu tipi döndürür; böylece tek tabloda karşılaştırılır."""
-    algoritma: str                                           # "BFS", "DFS", "IDS", "UCS", "GREEDY", "ASTAR"
+    algoritma: str                                           # BFS | DFS | IDS | UCS | GREEDY | ASTAR
     bulundu: bool
-    yol: list = field(default_factory=list)                  # baştan sona düğüm kimlikleri
+    yol: list = field(default_factory=list)
     maliyet: float = 0.0                                     # saniye
-    genisletilen_dugum_sayisi: int = 0                       # hedef dahil (hocanın saydığı gibi)
+    genisletilen_dugum_sayisi: int = 0                       # hedef dahil
     sure_ms: float = 0.0
-    adimlar: list = field(default_factory=list)              # [AramaAdimi, ...]
-    sezgisel: str | None = None                              # "MANHATTAN", "SLD" veya None
+    adimlar: list = field(default_factory=list)
+    sezgisel: str | None = None                              # MANHATTAN | SLD
 
-
-# ---------------------------------------------------------------------------
-# Pipeline — hasta yolculuğu (Bölüm 7-8)
-# ---------------------------------------------------------------------------
 
 @dataclass
 class YolculukBacagi:
     nereden: str
     nereye: str
-    amac: str                                                # ör. "triyaj", "tetkik: troponin", "tedavi"
-    aramalar: dict = field(default_factory=dict)             # {"ASTAR": AramaSonucu, "BFS": AramaSonucu, ...}
-    bekleme_sn: int = 0                                      # ör. tetkik süresi
+    amac: str
+    aramalar: dict = field(default_factory=dict)             # {algoritma: AramaSonucu}
+    bekleme_sn: int = 0
 
 
 @dataclass
 class SenaryoSonucu:
     hasta: Hasta
     triyaj: TriyajSonucu | None = None
-    tani_gecmisi: list = field(default_factory=list)         # [TaniSonucu, ...] her çıkarım turu
+    tani_gecmisi: list = field(default_factory=list)
     kaynak_karari: KaynakKarari | None = None
-    yolculuk: list = field(default_factory=list)             # [YolculukBacagi, ...]
+    yolculuk: list = field(default_factory=list)
     toplam_sure_sn: int = 0
-    kapali_kenarlar: list = field(default_factory=list)      # [(a, b), ...]
-    gercek_tani: str | None = None                           # senaryo üretecinin gizli tuttuğu tanı
+    kapali_kenarlar: list = field(default_factory=list)
+    gercek_tani: str | None = None
     tani_dogru_mu: bool | None = None
 
 
 def tetkik_alanlari():
-    """Tetkikler sınıfındaki alan isimlerini döndürür (TETKIK_BILGISI ile tutarlılık kontrolü için)."""
     return [f.name for f in fields(Tetkikler)]

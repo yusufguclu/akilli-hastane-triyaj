@@ -1,6 +1,6 @@
 # Rol 1 — Proje Koordinatörü & Sistem Mimarı
 
-> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve açıklamalı yaz; öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
+> Asistana: Kodu ISE 315 slayt notasyonuyla, sade ve az yorumla yaz; açıklamayı öğrenciye sohbette yap, öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
 
 ## 1. Görevin özeti
 
@@ -48,7 +48,7 @@ konum = hasta.giris_noktasi
 - [ ] `modeller.py`'deki tipleri doğru kullanıyor mu? Başka modülü import ediyor mu? (etmemeli)
 - [ ] Hazır algoritma kütüphanesi var mı? (olmamalı)
 - [ ] Slayt testi var mı ve geçiyor mu? (`.venv\Scripts\python -m pytest`)
-- [ ] İsimler ASCII ve Türkçe mi? Docstring'de slayt referansı var mı?
+- [ ] İsimler ASCII ve Türkçe mi? Kodda slayt atfı (ör. "Hafta 4 slaytı") **yok** mu?
 - [ ] Commit'ler küçük ve anlamlı mı?
 
 ## 5. Öğrenme planı (ayrı sohbetler)

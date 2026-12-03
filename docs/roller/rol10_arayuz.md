@@ -1,6 +1,6 @@
 # Rol 10 — Arayüz (GUI) & Entegrasyon / Test
 
-> Asistana: Kodu sade ve açıklamalı yaz; öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
+> Asistana: Kodu sade ve az yorumla yaz; açıklamayı öğrenciye sohbette yap, öğrenci her satırı savunacak. Bkz. `PROJE_REHBERI.md`.
 
 ## 1. Görevin özeti
 

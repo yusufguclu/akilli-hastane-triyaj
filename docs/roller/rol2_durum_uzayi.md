@@ -1,7 +1,7 @@
 # Rol 2 — Ajan & Durum Uzayı Modelleme
 
 > Bu not Rol 2'yi üstlenen ekip arkadaşı ve onun kullandığı yapay zeka asistanı için yazıldı.
-> Asistana: Bu projede kod, ISE 315 ders slaytlarındaki terim ve akışa uygun, sade ve açıklamalı yazılır.
+> Asistana: Bu projede kod, ISE 315 ders slaytlarındaki terim ve akışa uygun, sade ve az yorumla yazılır (yorum yalnızca gerektiği yerde).
 > Öğrenci her satırı sözlü savunmada açıklamak zorunda; her adımı ona anlatarak ilerle.
 
 ## 1. Görevin özeti
