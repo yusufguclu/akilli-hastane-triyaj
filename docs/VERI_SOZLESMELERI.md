@@ -270,17 +270,19 @@ Bu, Hafta 2'deki **hedef tabanlı ajan** davranışıdır ve hastaneyi gerçekte
 2. ACIL — triyaj masası
       M5: aciliyet + renk      M4: ileri zincirleme → şüpheli tanılar
       │
-      ├── (a) KIRMIZI + hayati tehdit (ör. hemorajik şok) → tetkik BEKLENMEZ → doğrudan 5'e
+      ├── (a) KIRMIZI + hayati tehdit (ör. hemorajik şok) → M4 durum = KESIN döndürür, tetkik BEKLENMEZ → doğrudan 5'e
       ├── (b) durum = TETKIK_GEREKLI → geri zincirleme hangi tetkik? → 3'e
       └── (c) durum = KESIN → 5'e
       ▼
 3. TETKİK ÜNİTESİ (LABORATUVAR / RADYOLOJI)
-      M2: ACIL'den tetkik ünitesine rota; tetkik süresi bekleme olarak eklenir
+      M2: ACIL'den tetkik ünitesine rota. O ünitedeki tüm eksik tetkikler aynı turda yapılır;
+      bekleme = en uzun tetkik süresi
       Senaryodaki GİZLİ tetkik değerleri bu anda "açılır" (algılama eylemi → kısmi gözlemlenebilirlik)
       ▼
 4. YENİDEN ÇIKARIM (M4) — yeni olgularla tanı kesinleşir (en fazla 2 tetkik turu)
       ▼
 5. KAYNAK (gerekiyorsa) — M3: Acil vs Planlı operasyon oyunu → kaynak ataması
+      Oyuna giden aciliyet: kural tabanı rengi yükselttiyse en az o rengin eşiği (KIRMIZI → 70)
       ▼
 6. SON ÜNİTE / DOKTOR — M2: bulunduğu yerden hedef üniteye rota (ANJIYO, YBU, AMELIYATHANE, ACIL, POLIKLINIK ...)
 ```
@@ -291,6 +293,9 @@ ancak hasta ilgili üniteye gidince öğrenir. Sonunda sistemin tanısı gerçek
 
 ## Değişiklik geçmişi
 
+- v0.4 (2026-12-03): `YolculukBacagi.aramalar` → `arama` (hasta yalnızca A* ile taşınır; 6 algoritmanın karşılaştırması GUI'de),
+  `TETKIK_SECENEKLERI` sabiti, senaryo üreteci (`senaryo_uret`, `hastane_durumu_uret`), tetkik turu kuralı,
+  oyuna giden aciliyetin kural rengine göre yükseltilmesi, hayati tehdit kararının M4'te verilmesi.
 - v0.3 (2026-11-28): Belirtiler genişletildi (bulantı, kusma, ishal, idrar, çarpıntı, bayılma ...), Tahliller → Tetkikler (görüntüleme + EKG + süreler),
   21 ön tanı, çok adımlı hasta yolculuğu (tetkik → yeniden çıkarım → son ünite), ileri + geri zincirleme birlikte, gizli gerçek tanı.
 - v0.2 (2026-11-28): Hasta modeli genişletildi (vital, belirti, öykü, tahlil grupları), katmanlı zincirleme, ön tanı tablosu, `ANJIYO` ünitesi eklendi.

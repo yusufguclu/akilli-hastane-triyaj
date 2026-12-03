@@ -2,7 +2,11 @@
 
 import random
 
-from src.core.modeller import Belirtiler, Hasta, Oyku, Tetkikler, VitalBulgular
+from src.core.modeller import (
+    AcilVaka, Belirtiler, Hasta, KaynakDurumu, Oyku, PlanliOperasyon, Tetkikler, VitalBulgular,
+)
+
+KAYNAK_IHTIYACLARI = [["YBU_YATAGI"], ["AMELIYATHANE", "CERRAHI_EKIP"]]
 
 NORMAL_VITAL = {
     "ates": (36.4, 37.2),
@@ -225,3 +229,32 @@ def senaryo_uret(tohum=None, tani=None):
         oyku=oyku,
     )
     return hasta, gizli_tetkik_uret(rng, profil), gercek_tani
+
+
+def hastane_durumu_uret(tohum=None):
+    """Yeni hasta gelmeden önceki hastane yükü. Kaynak arzı talepten azdır ki oyun anlamlı olsun."""
+    rng = random.Random(tohum)
+
+    acil_vakalar = []
+    for i in range(1, rng.randint(1, 2) + 1):
+        acil_vakalar.append(AcilVaka(
+            id=i,
+            aciliyet=float(rng.randint(40, 90)),
+            gereken_kaynak=list(rng.choice(KAYNAK_IHTIYACLARI)),
+        ))
+
+    planli_operasyonlar = []
+    for i in range(1, rng.randint(2, 3) + 1):
+        planli_operasyonlar.append(PlanliOperasyon(
+            id=f"P{i}",
+            oncelik=float(rng.randint(30, 80)),
+            gereken_kaynak=list(rng.choice(KAYNAK_IHTIYACLARI)),
+        ))
+
+    return KaynakDurumu(
+        bos_ybu_yatagi=rng.randint(1, 2),
+        bos_ameliyathane=1,
+        musait_cerrahi_ekip=1,
+        acil_vakalar=acil_vakalar,
+        planli_operasyonlar=planli_operasyonlar,
+    )
