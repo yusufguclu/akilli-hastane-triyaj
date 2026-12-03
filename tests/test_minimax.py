@@ -37,8 +37,7 @@ def test_oyun_bittiyse_hamle_yoktur():
     assert mm.en_iyi_hamle_minimax(durum, 4, fayda) == (None, 0.0, 1)
 
 
-def test_genel_agac(monkeypatch):
-    agac = [[3, 12, 8], [2, 4, 6], [14, 5, 2]]
+def agaci_coz(monkeypatch, agac):
     yapraklar = []
 
     def agac_hamleleri(dugum):
@@ -61,7 +60,14 @@ def test_genel_agac(monkeypatch):
 
     sayac = {"dugum": 0}
     deger = mm.minimax(agac, 10, True, yaprak_degeri, sayac)
+    return deger, len(yapraklar), sayac["dugum"]
 
-    assert deger == 3
-    assert len(yapraklar) == 9
-    assert sayac["dugum"] == 13
+
+def test_genel_agac(monkeypatch):
+    agac = [[3, 12, 8], [2, 4, 6], [14, 5, 2]]
+    assert agaci_coz(monkeypatch, agac) == (3, 9, 13)
+
+
+def test_uc_seviyeli_agac(monkeypatch):
+    agac = [[[2, 3], [5, 9]], [[0], [7, 4]], [[2, 1], [5, 6]]]
+    assert agaci_coz(monkeypatch, agac) == (3, 11, 21)
