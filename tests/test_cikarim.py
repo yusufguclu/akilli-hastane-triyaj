@@ -1,5 +1,5 @@
 
-from src.logic.cikarim import catisma_coz, ileri_zincirleme
+from src.logic.cikarim import catisma_coz, ileri_zincirleme, geri_zincirleme 
 
 
 def test_oncelik():
@@ -102,3 +102,85 @@ def test_tekrar_atesleme():
 
     assert calisma_alani == {"A", "B"}
     assert len(adimlar) == 1
+
+def test_geri_zincirleme():
+    kurallar = [
+        {
+            "id": "K1",
+            "kosullar": ["A"],
+            "sonuclar": ["B"],
+            "oncelik": 50,
+            "aciklama": "A varsa B"
+        },
+        {
+            "id": "K2",
+            "kosullar": ["B"],
+            "sonuclar": ["C"],
+            "oncelik": 50,
+            "aciklama": "B varsa C"
+        }
+    ]
+
+    sonuc, eksikler, adimlar = geri_zincirleme(
+        "C", {"A"}, kurallar, {}
+    )
+
+    assert sonuc is True
+    assert eksikler == []
+    assert len(adimlar) == 2
+
+
+def test_geri_zincirleme_kanitlanamaz():
+    sonuc, eksikler, adimlar = geri_zincirleme(
+        "B", {"A"}, [], {}
+    )
+
+    assert sonuc is False
+    assert eksikler == []
+
+
+def test_eksik_tetkik():
+    kurallar = [
+        {
+            "id": "K1",
+            "kosullar": ["gogus_agrisi_baski", "troponin_yuksek"],
+            "sonuclar": ["akut_mi_suphesi"],
+            "oncelik": 90,
+            "aciklama": "Kalp krizi suphe kurali"
+        }
+    ]
+
+    sonuc, eksikler, adimlar = geri_zincirleme(
+        "akut_mi_suphesi",
+        {"gogus_agrisi_baski"},
+        kurallar,
+        {"troponin_yuksek": "troponin"}
+    )
+
+    assert sonuc is None
+    assert eksikler == ["troponin"]
+
+
+def test_geri_zincirleme_dongu():
+    kurallar = [
+        {
+            "id": "K1",
+            "kosullar": ["A"],
+            "sonuclar": ["B"],
+            "oncelik": 50,
+            "aciklama": "A varsa B"
+        },
+        {
+            "id": "K2",
+            "kosullar": ["B"],
+            "sonuclar": ["A"],
+            "oncelik": 50,
+            "aciklama": "B varsa A"
+        }
+    ]
+
+    sonuc, eksikler, adimlar = geri_zincirleme(
+        "B", set(), kurallar, {}
+    )
+
+    assert sonuc is False
