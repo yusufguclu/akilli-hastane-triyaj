@@ -1,14 +1,21 @@
 
+
 from src.logic.cikarim import (
     catisma_coz,
     ileri_zincirleme,
     geri_zincirleme,
     on_tanilari_bul,
     karar_olgularini_ayir,
-    tani_sonucu_olustur
+    tani_sonucu_olustur,
+    tani_koy_olgularla
 )
 from src.logic.aciklama import neden, nasil
-from src.core.modeller import CikarimAdimi, TriyajSonucu
+from src.core.modeller import (
+    CikarimAdimi,
+    TriyajSonucu,
+    Tetkikler
+)
+
 
 
 
@@ -360,3 +367,79 @@ def test_tani_bulunamadi():
     assert sonuc.hedef_unite is None
     assert sonuc.gereken_kaynak == []
     assert sonuc.son_renk == "YESIL"
+
+
+
+def ornek_tani_verileri():
+    esikler = [
+        {
+            "olgu": "troponin_yuksek",
+            "grup": "tetkikler",
+            "alan": "troponin",
+            "operator": ">",
+            "deger": 0.04
+        }
+    ]
+
+    kurallar = [
+        {
+            "id": "K2-01",
+            "katman": 2,
+            "kosullar": ["A"],
+            "sonuclar": ["tani_a"],
+            "oncelik": 50,
+            "aciklama": "On tani"
+        },
+        {
+            "id": "K2-02",
+            "katman": 2,
+            "kosullar": ["A", "troponin_yuksek"],
+            "sonuclar": ["tani_a"],
+            "oncelik": 80,
+            "aciklama": "Tetkik ile degerlendirme"
+        }
+    ]
+
+    return esikler, kurallar
+
+
+def test_tani_koy_eksik_tetkik():
+    esikler, kurallar = ornek_tani_verileri()
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A"}, triyaj, Tetkikler(),
+        esikler, kurallar
+    )
+
+    assert sonuc.durum == "TETKIK_GEREKLI"
+    assert sonuc.istenen_tetkikler[0].tetkik == "troponin"
+    assert sonuc.istenen_tetkikler[0].unite == "LABORATUVAR"
+
+
+def test_tani_koy_tetkik_tamamlandi():
+    esikler, kurallar = ornek_tani_verileri()
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A", "troponin_yuksek"},
+        triyaj, Tetkikler(troponin=0.08),
+        esikler, kurallar
+    )
+
+    assert sonuc.durum == "KESIN"
+    assert sonuc.istenen_tetkikler == []
+
+
+def test_hayati_tehdit_tetkik_beklemez():
+    esikler, kurallar = ornek_tani_verileri()
+    triyaj = TriyajSonucu(aciliyet=90, renk="KIRMIZI")
+
+    sonuc = tani_koy_olgularla(
+        {"A", "kirmizi_bayrak"},
+        triyaj, Tetkikler(),
+        esikler, kurallar
+    )
+
+    assert sonuc.durum == "KESIN"
+    assert sonuc.istenen_tetkikler == []

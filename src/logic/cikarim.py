@@ -1,4 +1,12 @@
-from src.core.modeller import CikarimAdimi, RENKLER, TaniSonucu
+from src.core.modeller import (
+    CikarimAdimi,
+    RENKLER,
+    TaniSonucu,
+    IstenenTetkik,
+    TETKIK_BILGISI,
+    DURUM_KESIN,
+    DURUM_TETKIK_GEREKLI
+)
 def catisma_coz(catisma_kumesi):
     if not catisma_kumesi:
         return None
@@ -249,3 +257,144 @@ def tani_sonucu_olustur(calisma_alani, adimlar, kurallar,
         aciklama=adimlar,
         istenen_tetkikler=istenen_tetkikler
     )
+
+
+
+def tetkik_isteklerini_bul(tetkikler, on_tanilar,
+                          olgular, esikler, kurallar):
+    tetkik_olgulari = {}
+    eksikler = {}
+
+    for esik in esikler:
+        if esik["grup"] == "tetkikler":
+            olgu = esik["olgu"]
+            tetkik = esik["alan"]
+
+            tetkik_olgulari[olgu] = tetkik
+
+            if getattr(tetkikler, tetkik) is None:
+                eksikler[olgu] = tetkik
+
+    istenenler = []
+
+    for tani in on_tanilar:
+        bekleyen = None
+
+        for kural in kurallar:
+            if tani not in kural["sonuclar"]:
+                continue
+
+            tetkik_kosulu = False
+
+            for kosul in kural["kosullar"]:
+                if kosul.lstrip("!") in tetkik_olgulari:
+                    tetkik_kosulu = True
+
+            if not tetkik_kosulu:
+                continue
+
+            gerekli = []
+            basarisiz = False
+
+            for kosul in kural["kosullar"]:
+                sonuc, eksik, adimlar = geri_zincirleme(
+                    kosul, olgular, kurallar, eksikler
+                )
+
+                if sonuc is False:
+                    basarisiz = True
+                    break
+
+                for tetkik in eksik:
+                    if tetkik not in gerekli:
+                        gerekli.append(tetkik)
+
+            if basarisiz:
+                continue
+
+            if not gerekli:
+                bekleyen = []
+                break
+
+            if bekleyen is None or len(gerekli) < len(bekleyen):
+                bekleyen = gerekli
+
+        if bekleyen:
+            for tetkik in bekleyen:
+                if tetkik not in [i.tetkik for i in istenenler]:
+                    istenenler.append(IstenenTetkik(
+                        tetkik=tetkik,
+                        unite=TETKIK_BILGISI[tetkik]["unite"],
+                        neden=f"{tani} degerlendirmesi icin"
+                    ))
+
+    return istenenler
+
+
+def tani_koy_olgularla(olgular, triyaj, tetkikler,
+                       esikler, kurallar):
+    calisma_alani, adimlar = ileri_zincirleme(
+        olgular, kurallar
+    )
+
+    on_tanilar = on_tanilari_bul(kurallar, adimlar)
+
+    hedefler, kaynaklar, son_renk = karar_olgularini_ayir(
+        calisma_alani, triyaj.renk
+    )
+
+    istenen_tetkikler = []
+
+    if son_renk == "KIRMIZI" and "kirmizi_bayrak" in calisma_alani:
+        durum = DURUM_KESIN
+    else:
+        istenen_tetkikler = tetkik_isteklerini_bul(
+            tetkikler, on_tanilar,
+            calisma_alani, esikler, kurallar
+        )
+
+        if istenen_tetkikler:
+            durum = DURUM_TETKIK_GEREKLI
+        else:
+            durum = DURUM_KESIN
+
+    return tani_sonucu_olustur(
+        calisma_alani, adimlar, kurallar,
+        triyaj, durum, istenen_tetkikler
+    )
+
+
+def tani_koy(hasta, triyaj, esikler, kurallar):
+    from src.logic.olgu_uretici import olgulari_uret
+
+    olgular, aciklamalar = olgulari_uret(
+        hasta, triyaj, esikler
+    )
+
+    sonuc = tani_koy_olgularla(
+        olgular, triyaj, hasta.tetkikler,
+        esikler, kurallar
+    )
+
+    ilk_adimlar = []
+
+    for metin in aciklamalar:
+        olgu = metin.split(" -> ")[-1].strip()
+        uretilen = []
+
+        if olgu in olgular:
+            uretilen.append(olgu)
+
+        ilk_adimlar.append(CikarimAdimi(
+            adim=0,
+            kural="K0",
+            uretilen=uretilen,
+            metin=metin
+        ))
+
+    sonuc.aciklama = ilk_adimlar + sonuc.aciklama
+
+    for i, adim in enumerate(sonuc.aciklama):
+        adim.adim = i + 1
+
+    return sonuc
