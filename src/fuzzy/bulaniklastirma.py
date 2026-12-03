@@ -2,7 +2,6 @@
 Bulanıklaştırma (Modül 5).
 
 Hastanın 5 sayısal vital bulgusunu (keskin değer) her terim için bir üyelik derecesine çevirir.
-Hafta 11, "bulanıklaştırma" ve basınç örneği slaytları.
 """
 
 from src.fuzzy.uyelik import uyelik_hesapla

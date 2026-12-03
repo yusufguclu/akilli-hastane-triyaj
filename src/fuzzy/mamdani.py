@@ -4,7 +4,6 @@ Mamdani kural tabanı ve min-max çıkarım (Modül 5).
 - Kuralın ateşleme gücü: koşullar VE ile bağlı -> min
 - Kuralın çıkış kümesini kesme (implication): min(guc, mu_cikis(x))
 - Kuralları birleştirme (aggregation): her x için max
-Hafta 11 klima ödevi ("Ilımlı VE Orta -> Fan Orta", güç = min) ve Mamdani min-max slaytları.
 """
 
 from src.fuzzy.bulaniklastirma import CIKIS_KUMELERI

@@ -3,7 +3,6 @@ Durulaştırma — centroid (ağırlık merkezi) yöntemi (Modül 5).
 
 Ayrık toplamla: aciliyet = Σ(x · μ(x)) / Σ μ(x),  x = 0, 1, ..., 100
 Birleşik çıkış kümesini bir levha gibi düşünürsek, centroid onun dengede durduğu noktadır.
-Hafta 12, durulaştırma / centroid slaytı.
 """
 
 # Hiçbir kural ateşlenmezse (Σμ = 0) bölme tanımsızdır. Bu durumda "orta" aciliyeti döndürürüz:

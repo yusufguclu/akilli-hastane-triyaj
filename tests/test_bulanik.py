@@ -1,4 +1,4 @@
-"""Modül 5 — bulanık triyaj testleri (hocanın Hafta 11 örnekleri + centroid + senaryolar)."""
+"""Modül 5 — bulanık triyaj testleri (elle hesap örnekleri, centroid, senaryolar)."""
 
 from src.core.modeller import Hasta, VitalBulgular
 from src.fuzzy.bulaniklastirma import bulaniklastir
@@ -14,7 +14,7 @@ def hasta_olustur(ates, nabiz, spo2, tansiyon, agri):
     return Hasta(id=1, yas=40, cinsiyet="E", giris_noktasi="ANA_GIRIS", vital=vital)
 
 
-# --- Hafta 11 slayt / ödev örnekleri ---
+# --- Elle hesap örnekleri ---
 
 def test_klima_odevi_sicaklik():
     # Sıcaklık 27 °C, Ilımlı [15, 25, 35] -> 0.8

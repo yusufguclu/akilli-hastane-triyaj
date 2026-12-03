@@ -1,17 +1,15 @@
 """
 Üyelik fonksiyonları (Modül 5 — bulanık triyaj).
 
-Gösterim hocanın ödevindeki gibi: üçgen [a, b, c], yamuk [a, b, c, d].
-Hafta 11, "üyelik derecesi hesaplama" slaytları.
+Gösterim: üçgen [a, b, c], yamuk [a, b, c, d].
 """
 
 
 def ucgen(x, a, b, c):
     """
     Üçgen üyelik fonksiyonu. a'da 0, b'de 1 (tepe), c'de tekrar 0.
-    Hafta 11, üçgen üyelik fonksiyonu slaytı.
 
-    Örnek (klima ödevi): ucgen(27, 15, 25, 35) = (35 - 27) / (35 - 25) = 0.8
+    Örnek: ucgen(27, 15, 25, 35) = (35 - 27) / (35 - 25) = 0.8
     """
     # Kümenin tamamen dışında
     if x <= a or x >= c:
@@ -26,7 +24,6 @@ def ucgen(x, a, b, c):
 def yamuk(x, a, b, c, d):
     """
     Yamuk üyelik fonksiyonu. a'dan b'ye yükselir, b ile c arası 1, c'den d'ye iner.
-    Hafta 11, yamuk üyelik fonksiyonu slaytı.
 
     a == b ise sol kenar yoktur (küme evrenin başından itibaren 1), c == d ise sağ kenar yoktur.
     Sıfıra bölmeyi önlemek için önce düz kısmı kontrol ederiz.
