@@ -71,10 +71,42 @@ def test_genel_agac_budama(monkeypatch):
     assert sayac["dugum"] == 11
 
 
-def test_uc_seviyeli_agac_minimax_ile_ayni(monkeypatch):
+def test_uc_seviyeli_agac_a_b_c_d_e(monkeypatch):
     deger, yapraklar, sayac = agaci_coz(monkeypatch, [[[2, 3], [5, 9]], [[0], [7, 4]], [[2, 1], [5, 6]]])
     assert deger == 3
-    assert sayac["dugum"] < 21
+    assert yapraklar == [2, 3, 5, 0, 2, 1]
+    assert sayac["budanan"] == 3
+    assert sayac["dugum"] == 14
+
+
+MUKEMMEL_SIRALI_AGAC = [
+    [[21, 20, 19], [24, 23, 22], [27, 26, 25]],
+    [[12, 11, 10], [15, 14, 13], [18, 17, 16]],
+    [[3, 2, 1], [6, 5, 4], [9, 8, 7]],
+]
+
+
+def ters_cevir(dugum):
+    if not isinstance(dugum, list):
+        return dugum
+    sonuc = []
+    for cocuk in reversed(dugum):
+        sonuc.append(ters_cevir(cocuk))
+    return sonuc
+
+
+def test_mukemmel_sirali_agac(monkeypatch):
+    deger, yapraklar, sayac = agaci_coz(monkeypatch, MUKEMMEL_SIRALI_AGAC)
+    assert deger == 21
+    assert yapraklar == [21, 20, 19, 24, 27, 12, 11, 10, 3, 2, 1]
+    assert sayac["budanan"] == 8
+
+
+def test_kotu_siralama_daha_az_budar(monkeypatch):
+    deger, yapraklar, sayac = agaci_coz(monkeypatch, ters_cevir(MUKEMMEL_SIRALI_AGAC))
+    assert deger == 21
+    assert len(yapraklar) == 27
+    assert sayac["budanan"] == 0
 
 
 def test_max_dugumunde_beta_budamasi(monkeypatch):
