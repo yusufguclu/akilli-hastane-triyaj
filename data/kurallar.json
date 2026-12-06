@@ -129,6 +129,9 @@
     {"id": "K2-44", "katman": 2, "kosullar": ["yan_agrisi", "idrarda_kan"], "sonuclar": ["bobrek_tasi_suphesi"], "oncelik": 60, "aciklama": "Yan ağrısı ve idrarda kan"},
     {"id": "K2-45", "katman": 2, "kosullar": ["yan_agrisi", "usg_tas"], "sonuclar": ["bobrek_tasi_suphesi"], "oncelik": 63, "aciklama": "Yan ağrısı ve USG'de taş"},
     {"id": "K2-46", "katman": 2, "kosullar": ["kusma_var", "ishal_var", "agiz_kurulugu"], "sonuclar": ["gastroenterit_dehidratasyon"], "oncelik": 55, "aciklama": "Kusma, ishal ve ağız kuruluğu"},
+    {"id": "K2-47", "katman": 2, "kosullar": ["bogaz_agrisi", "burun_akintisi"], "sonuclar": ["ust_solunum_yolu_enfeksiyonu"], "oncelik": 30, "aciklama": "Boğaz ağrısı ve burun akıntısı"},
+    {"id": "K2-48", "katman": 2, "kosullar": ["bogaz_agrisi", "kas_eklem_agrisi"], "sonuclar": ["ust_solunum_yolu_enfeksiyonu"], "oncelik": 30, "aciklama": "Boğaz ağrısı ve kas/eklem ağrısı"},
+    {"id": "K2-49", "katman": 2, "kosullar": ["ates_hafif", "!kirmizi_bayrak"], "sonuclar": ["basit_enfeksiyon"], "oncelik": 20, "aciklama": "Hafif ateş var, kırmızı bayrak yok"},
     {"id": "K3-01", "katman": 3, "kosullar": ["hemorajik_sok_suphesi"], "sonuclar": ["hedef=AMELIYATHANE", "kaynak=AMELIYATHANE", "kaynak=CERRAHI_EKIP", "renk=KIRMIZI"], "oncelik": 97, "aciklama": "hemorajik_sok_suphesi için karar: AMELIYATHANE, KIRMIZI"},
     {"id": "K3-02", "katman": 3, "kosullar": ["anafilaksi_suphesi"], "sonuclar": ["hedef=ACIL", "renk=KIRMIZI"], "oncelik": 95, "aciklama": "anafilaksi_suphesi için karar: ACIL, KIRMIZI"},
     {"id": "K3-03", "katman": 3, "kosullar": ["inme_suphesi"], "sonuclar": ["hedef=RADYOLOJI", "kaynak=YBU_YATAGI", "renk=KIRMIZI"], "oncelik": 92, "aciklama": "inme_suphesi için karar: RADYOLOJI, KIRMIZI"},
@@ -147,6 +150,8 @@
     {"id": "K3-16", "katman": 3, "kosullar": ["pnomoni_suphesi"], "sonuclar": ["hedef=RADYOLOJI", "renk=SARI"], "oncelik": 68, "aciklama": "pnomoni_suphesi için karar: RADYOLOJI, SARI"},
     {"id": "K3-17", "katman": 3, "kosullar": ["piyelonefrit_suphesi"], "sonuclar": ["hedef=ACIL", "renk=SARI"], "oncelik": 65, "aciklama": "piyelonefrit_suphesi için karar: ACIL, SARI"},
     {"id": "K3-18", "katman": 3, "kosullar": ["bobrek_tasi_suphesi"], "sonuclar": ["hedef=RADYOLOJI", "renk=SARI"], "oncelik": 60, "aciklama": "bobrek_tasi_suphesi için karar: RADYOLOJI, SARI"},
-    {"id": "K3-19", "katman": 3, "kosullar": ["gastroenterit_dehidratasyon"], "sonuclar": ["hedef=ACIL", "renk=SARI"], "oncelik": 55, "aciklama": "gastroenterit_dehidratasyon için karar: ACIL, SARI"}
+    {"id": "K3-19", "katman": 3, "kosullar": ["gastroenterit_dehidratasyon"], "sonuclar": ["hedef=ACIL", "renk=SARI"], "oncelik": 55, "aciklama": "gastroenterit_dehidratasyon için karar: ACIL, SARI"},
+    {"id": "K3-20", "katman": 3, "kosullar": ["ust_solunum_yolu_enfeksiyonu"], "sonuclar": ["hedef=POLIKLINIK", "renk=YESIL"], "oncelik": 30, "aciklama": "ust_solunum_yolu_enfeksiyonu için karar: POLIKLINIK, YESIL"},
+    {"id": "K3-21", "katman": 3, "kosullar": ["basit_enfeksiyon"], "sonuclar": ["hedef=POLIKLINIK", "renk=YESIL"], "oncelik": 20, "aciklama": "basit_enfeksiyon için karar: POLIKLINIK, YESIL"}
   ]
 }
