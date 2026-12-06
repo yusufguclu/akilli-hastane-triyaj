@@ -166,28 +166,16 @@ def geri_zincirleme(hipotez, olgular, kurallar, eksikler):
 
     return sonuc, eksik_tetkikler, adimlar
 
+
 def on_tanilari_bul(kurallar, adimlar):
-    ateslenenler = []
-
-    for adim in adimlar:
-        ateslenenler.append(adim.kural)
-
-    tani_kurallari = []
-
-    for kural in kurallar:
-        if kural["katman"] == 2 and kural["id"] in ateslenenler:
-            tani_kurallari.append(kural)
-
     on_tanilar = []
 
-    while tani_kurallari:
-        secilen = catisma_coz(tani_kurallari)
-
-        for sonuc in secilen["sonuclar"]:
-            if sonuc not in on_tanilar:
-                on_tanilar.append(sonuc)
-
-        tani_kurallari.remove(secilen)
+    for adim in adimlar:
+        for kural in kurallar:
+            if kural["id"] == adim.kural and kural["katman"] == 2:
+                for sonuc in adim.uretilen:
+                    if sonuc not in on_tanilar:
+                        on_tanilar.append(sonuc)
 
     return on_tanilar
 
@@ -214,6 +202,7 @@ def karar_olgularini_ayir(olgular, ilk_renk):
 
 
 
+
 def tani_sonucu_olustur(calisma_alani, adimlar, kurallar,
                        triyaj, durum, istenen_tetkikler):
 
@@ -223,31 +212,29 @@ def tani_sonucu_olustur(calisma_alani, adimlar, kurallar,
         calisma_alani, triyaj.renk
     )
 
-    karar_kurallari = []
-    ateslenenler = []
-
-    for adim in adimlar:
-        ateslenenler.append(adim.kural)
-
-    for kural in kurallar:
-        if kural["katman"] == 3 and kural["id"] in ateslenenler:
-            for sonuc in kural["sonuclar"]:
-                if sonuc.startswith("hedef="):
-                    karar_kurallari.append(kural)
-                    break
-
     hedef_unite = None
     gereken_kaynak = []
 
-    if karar_kurallari:
-        secilen = catisma_coz(karar_kurallari)
+    for adim in adimlar:
+        for kural in kurallar:
+            if kural["id"] != adim.kural:
+                continue
 
-        for sonuc in secilen["sonuclar"]:
-            if sonuc.startswith("hedef="):
-                hedef_unite = sonuc.split("=")[1]
+            if kural["katman"] != 3:
+                continue
 
-            elif sonuc.startswith("kaynak="):
-                gereken_kaynak.append(sonuc.split("=")[1])
+            for sonuc in kural["sonuclar"]:
+                if sonuc.startswith("hedef="):
+                    hedef_unite = sonuc.split("=")[1]
+
+                elif sonuc.startswith("kaynak="):
+                    gereken_kaynak.append(sonuc.split("=")[1])
+
+            if hedef_unite is not None:
+                break
+
+        if hedef_unite is not None:
+            break
 
     return TaniSonucu(
         durum=durum,
@@ -259,6 +246,7 @@ def tani_sonucu_olustur(calisma_alani, adimlar, kurallar,
         aciklama=adimlar,
         istenen_tetkikler=istenen_tetkikler
     )
+
 
 
 
@@ -279,7 +267,7 @@ def tetkik_isteklerini_bul(tetkikler, on_tanilar,
 
     istenenler = []
 
-    for tani in on_tanilar:
+    for tani in on_tanilar[:1]:
         bekleyen = None
 
         for kural in kurallar:

@@ -554,3 +554,166 @@ def test_gereksiz_tetkik_istenmez():
     )
 
     assert sonuc.istenen_tetkikler == []
+
+
+
+def test_ilk_uretilen_karar():
+    kurallar = [
+        {
+            "id": "K2-01",
+            "katman": 2,
+            "kosullar": ["A"],
+            "sonuclar": ["tani_a"],
+            "oncelik": 50,
+            "aciklama": "Ilk tani"
+        },
+        {
+            "id": "K3-01",
+            "katman": 3,
+            "kosullar": ["tani_a"],
+            "sonuclar": ["hedef=ACIL", "renk=SARI"],
+            "oncelik": 50,
+            "aciklama": "Ilk karar"
+        },
+        {
+            "id": "K1-01",
+            "katman": 1,
+            "kosullar": ["A"],
+            "sonuclar": ["B"],
+            "oncelik": 10,
+            "aciklama": "Yeni olgu"
+        },
+        {
+            "id": "K2-02",
+            "katman": 2,
+            "kosullar": ["B"],
+            "sonuclar": ["tani_b"],
+            "oncelik": 90,
+            "aciklama": "Ikinci tani"
+        },
+        {
+            "id": "K3-02",
+            "katman": 3,
+            "kosullar": ["tani_b"],
+            "sonuclar": ["hedef=YBU", "renk=SARI"],
+            "oncelik": 90,
+            "aciklama": "Ikinci karar"
+        }
+    ]
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A"}, triyaj, Tetkikler(), [], kurallar
+    )
+
+    assert sonuc.on_tanilar == ["tani_a", "tani_b"]
+    assert sonuc.hedef_unite == "ACIL"
+
+
+
+def entegrasyon_verileri():
+    import pytest
+    from pathlib import Path
+    from src.core.modeller import Hasta, VitalBulgular, Belirtiler
+
+    dosya = Path(__file__).resolve().parents[1] / "data" / "kurallar.json"
+
+    if not dosya.exists():
+        pytest.skip("Rol 7 kural tabani henuz eklenmedi")
+
+    uretici = pytest.importorskip("src.logic.olgu_uretici")
+
+    esikler, kurallar = uretici.kural_tabanini_yukle(dosya)
+
+    hasta = Hasta(
+        id=1,
+        yas=55,
+        cinsiyet="E",
+        giris_noktasi="ANA_GIRIS",
+        vital=VitalBulgular(
+            ates=36.8,
+            nabiz=85,
+            tansiyon_sistolik=150,
+            tansiyon_diastolik=85,
+            solunum_sayisi=18,
+            spo2=98,
+            gks=15,
+            agri=6
+        ),
+        belirtiler=Belirtiler(
+            gogus_agrisi="baski",
+            nefes_darligi=True
+        )
+    )
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    return hasta, triyaj, esikler, kurallar
+
+
+def test_gercek_kural_tabani():
+    from src.logic.cikarim import tani_koy
+
+    hasta, triyaj, esikler, kurallar = entegrasyon_verileri()
+
+    sonuc = tani_koy(hasta, triyaj, esikler, kurallar)
+
+    assert sonuc.on_tanilar[0] == "akut_mi_suphesi"
+    assert sonuc.hedef_unite == "ANJIYO"
+    assert sonuc.son_renk == "KIRMIZI"
+    assert sonuc.durum == "TETKIK_GEREKLI"
+    assert sonuc.istenen_tetkikler[0].tetkik == "troponin"
+
+
+def test_gercek_tetkik_sonrasi():
+    from src.logic.cikarim import tani_koy
+
+    hasta, triyaj, esikler, kurallar = entegrasyon_verileri()
+
+    hasta.tetkikler.troponin = 0.08
+
+    sonuc = tani_koy(hasta, triyaj, esikler, kurallar)
+
+    assert sonuc.on_tanilar[0] == "akut_mi_suphesi"
+    assert sonuc.durum == "KESIN"
+    assert sonuc.istenen_tetkikler == []
+
+
+def test_gercek_kirmizi_bayrak():
+    from src.logic.cikarim import tani_koy
+
+    hasta, triyaj, esikler, kurallar = entegrasyon_verileri()
+
+    hasta.vital.spo2 = 92
+
+    sonuc = tani_koy(hasta, triyaj, esikler, kurallar)
+
+    assert "kirmizi_bayrak" in sonuc.turetilen_olgular
+    assert sonuc.son_renk == "KIRMIZI"
+    assert sonuc.durum == "KESIN"
+    assert sonuc.istenen_tetkikler == []
+
+
+
+def test_ilk_tani_icin_tetkik():
+    esikler, kurallar = ornek_tani_verileri()
+
+    kurallar.append({
+        "id": "K2-03",
+        "katman": 2,
+        "kosullar": ["A"],
+        "sonuclar": ["tani_b"],
+        "oncelik": 100,
+        "aciklama": "Birinci on tani"
+    })
+
+    triyaj = TriyajSonucu(aciliyet=60, renk="SARI")
+
+    sonuc = tani_koy_olgularla(
+        {"A"}, triyaj, Tetkikler(),
+        esikler, kurallar
+    )
+
+    assert sonuc.on_tanilar == ["tani_b", "tani_a"]
+    assert sonuc.istenen_tetkikler == []
