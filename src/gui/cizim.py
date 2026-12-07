@@ -123,7 +123,13 @@ def yolu_ciz(ax, graf, yol):
     ax.plot(*noktalar[-1], "o", color="red", markersize=16, zorder=8)
 
 
-def harita_ciz(graf, yol, kapali_kenarlar):
+def soluk_yolu_ciz(ax, graf, yol):
+    noktalar = [harita_noktasi(graf.dugum(dugum_id)) for dugum_id in yol]
+    ax.plot([x for x, y in noktalar], [y for x, y in noktalar],
+            color="magenta", linewidth=3, alpha=0.25, zorder=6)
+
+
+def harita_ciz(graf, yol, kapali_kenarlar, onceki_yollar=None):
     kapali_kume = {frozenset(cift) for cift in kapali_kenarlar}
     fig, ax = plt.subplots(figsize=(12, 7))
 
@@ -132,6 +138,8 @@ def harita_ciz(graf, yol, kapali_kenarlar):
         kenari_ciz(ax, graf, kenar, kapali_mi)
     for dugum_id, dugum in graf.dugumler.items():
         dugumu_ciz(ax, dugum_id, dugum)
+    for onceki in onceki_yollar or []:
+        soluk_yolu_ciz(ax, graf, onceki)
     if yol:
         yolu_ciz(ax, graf, yol)
 
