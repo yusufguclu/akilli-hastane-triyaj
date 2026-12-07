@@ -6,7 +6,12 @@ def koseler(noktalar):
         a, b, c = noktalar
         return [(a, 0), (b, 1), (c, 0)]
     a, b, c, d = noktalar
-    return [(a, 0), (b, 1), (c, 1), (d, 0)]
+    sonuc = [(b, 1), (c, 1)]
+    if a != b:
+        sonuc.insert(0, (a, 0))
+    if c != d:
+        sonuc.append((d, 0))
+    return sonuc
 
 
 def terimi_ciz(ax, terim, noktalar, **stil):
