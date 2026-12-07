@@ -1,11 +1,12 @@
 import copy
 
 from src.core.modeller import (
-    KIRMIZI_ESIGI, SARI_ESIGI, AramaSonucu, IstenenTetkik, TaniSonucu, TriyajSonucu, YolculukBacagi,
+    KIRMIZI_ESIGI, SARI_ESIGI, AramaSonucu, IstenenTetkik, SenaryoSonucu, TaniSonucu, TriyajSonucu,
+    YolculukBacagi,
 )
 from src.pipeline import (
-    kaynak_durumu_olustur, oyun_aciliyeti, siradaki_tetkikler, tani_dogru_mu, tetkikleri_ac,
-    toplam_sure_hesapla,
+    hasta_yolculugu, kaynak_durumu_olustur, oyun_aciliyeti, siradaki_tetkikler, tani_dogru_mu,
+    tetkikleri_ac, toplam_sure_hesapla,
 )
 from src.senaryo import KAYNAK_IHTIYACLARI, hastane_durumu_uret, senaryo_uret
 
@@ -96,3 +97,20 @@ def test_tani_dogru_mu():
     assert tani_dogru_mu(gecmis, "pnomoni_suphesi") is False
     assert tani_dogru_mu([], "sepsis_suphesi") is False
     assert tani_dogru_mu(gecmis, None) is None
+
+
+def test_hasta_yolculugu_senaryo_sonucu_dondurur():
+    hasta, gizli, gercek = senaryo_uret(tohum=7)
+    sonuc = hasta_yolculugu(hasta, gizli, gercek, hastane_durumu_uret(tohum=7),
+                            kapali_kenarlar=[("A", "B")])
+    assert isinstance(sonuc, SenaryoSonucu)
+    assert sonuc.hasta is hasta
+    assert sonuc.gercek_tani == gercek
+    assert sonuc.kapali_kenarlar == [("A", "B")]
+
+
+def test_hasta_yolculugu_yalnizca_hasta_ile_cagrilabilir():
+    hasta, _, _ = senaryo_uret(tohum=7)
+    sonuc = hasta_yolculugu(hasta)
+    assert sonuc.gercek_tani is None
+    assert sonuc.kapali_kenarlar == []

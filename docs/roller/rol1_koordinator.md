@@ -46,6 +46,9 @@ konum = hasta.giris_noktasi
 7. SenaryoSonucu(toplam_sure_sn=toplam_sure_hesapla(...), tani_dogru_mu=tani_dogru_mu(...))
 ```
 
+Giriş noktası: `hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None, hastane=None, kapali_kenarlar=None) -> SenaryoSonucu`.
+İmza sabit (GUI buna göre yazılıyor); gövde şimdilik geçici, A* (Rol 4) gelince yukarıdaki akış yazılacak.
+
 **Yazılmış yardımcılar** (`src/pipeline.py`, testleri `tests/test_pipeline.py`):
 
 | Fonksiyon | Karar |

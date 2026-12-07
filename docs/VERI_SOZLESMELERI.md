@@ -1,6 +1,6 @@
 # Veri Sözleşmeleri (Modüller Arası Arayüzler)
 
-> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.3**. Değişiklik önerisi Rol 1'e gelir.
+> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.5**. Değişiklik önerisi Rol 1'e gelir.
 > Yapay zeka asistanlarına: Bu dosya projedeki tüm modüllerin birbirleriyle konuştuğu tek resmi tanımdır.
 > Burada olmayan bir alanı kendi başına ekleme; gerekirse öğrenciye "Rol 1'e önerin" de.
 >
@@ -246,6 +246,25 @@ Girdi: `Graf`, `baslangic`, `hedef`, `algoritma` (`"BFS"`, `"DFS"`/`"IDS"`, `"UC
 
 ## 7. `SenaryoSonucu` — pipeline çıktısı (GUI bunu gösterir)
 
+GUI'nin çağırdığı tek giriş noktası:
+
+```python
+hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None,
+                hastane=None, kapali_kenarlar=None) -> SenaryoSonucu
+```
+
+| Parametre | Açıklama |
+|---|---|
+| `hasta` | `Hasta` (senaryo üretecinden veya GUI formundan) |
+| `gizli_tetkikler`, `gercek_tani` | `senaryo_uret()`'in ikinci ve üçüncü çıktısı; GUI formunda `None` (o zaman `tani_dogru_mu = None`) |
+| `hastane` | Yeni hasta gelmeden önceki `KaynakDurumu`; `None` ise `hastane_durumu_uret()` |
+| `kapali_kenarlar` | `[(dugum_a, dugum_b), ...]` — dinamik ortam senaryosu |
+
+```python
+hasta, gizli, gercek = senaryo_uret(tohum=7)
+sonuc = hasta_yolculugu(hasta, gizli, gercek, hastane_durumu_uret(tohum=7))
+```
+
 | Alan | Açıklama |
 |---|---|
 | `hasta` | Sistemin gördüğü hasta (tetkikler yapıldıkça dolar) |
@@ -293,6 +312,8 @@ ancak hasta ilgili üniteye gidince öğrenir. Sonunda sistemin tanısı gerçek
 
 ## Değişiklik geçmişi
 
+- v0.5 (2026-12-07): Pipeline giriş noktası adlandırıldı: `hasta_yolculugu(...) -> SenaryoSonucu` (Bölüm 7).
+  Şimdilik geçici gövde; A* (Rol 4) gelince akış doldurulacak, imza değişmeyecek.
 - v0.4 (2026-12-03): `YolculukBacagi.aramalar` → `arama` (hasta yalnızca A* ile taşınır; 6 algoritmanın karşılaştırması GUI'de),
   `TETKIK_SECENEKLERI` sabiti, senaryo üreteci (`senaryo_uret`, `hastane_durumu_uret`), tetkik turu kuralı,
   oyuna giden aciliyetin kural rengine göre yükseltilmesi, hayati tehdit kararının M4'te verilmesi.
