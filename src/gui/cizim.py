@@ -47,3 +47,26 @@ def cikis_grafigi(cikis_kumeleri, birlesik_cikis, aciliyet):
     ax.legend(fontsize=8)
     fig.tight_layout()
     return fig
+
+
+def dugum_cubuk_grafigi(minimax, alfabeta_sirasiz, alfabeta_sirali):
+    fig, ax = plt.subplots(figsize=(5, 3))
+    adlar = ["Minimax", "α-β (sırasız)", "α-β (sıralı)"]
+    cubuklar = ax.bar(adlar, [minimax, alfabeta_sirasiz, alfabeta_sirali])
+    ax.bar_label(cubuklar)
+    ax.set_ylabel("Düğüm sayısı")
+    ax.set_title("Aynı derinlikte ziyaret edilen düğümler")
+    fig.tight_layout()
+    return fig
+
+
+def tasarruf_cizgi_grafigi(derinlikler, sirasiz_tasarruf, sirali_tasarruf):
+    fig, ax = plt.subplots(figsize=(5, 3))
+    ax.plot(derinlikler, sirasiz_tasarruf, marker="o", label="sırasız")
+    ax.plot(derinlikler, sirali_tasarruf, marker="o", label="sıralı")
+    ax.set_xlabel("Derinlik sınırı")
+    ax.set_ylabel("Tasarruf (%)")
+    ax.set_title("Derinliğe göre budama tasarrufu")
+    ax.legend()
+    fig.tight_layout()
+    return fig
