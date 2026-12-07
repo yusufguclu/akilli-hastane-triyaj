@@ -111,6 +111,56 @@ def haritayi_goster(sonuclar):
     plt.close(fig)
 
 
+def eleman_metni(eleman):
+    if eleman.h is None:
+        return f"{eleman.dugum}({eleman.g:g})"
+    f = eleman.f if eleman.f is not None else eleman.g + eleman.h
+    return f"{eleman.dugum} {eleman.g:g} + {eleman.h:g} = {f:g}"
+
+
+def liste_metni(elemanlar):
+    if not elemanlar:
+        return "-"
+    return ", ".join(eleman_metni(eleman) for eleman in elemanlar)
+
+
+def adim_tablosu(adimlar):
+    satirlar = []
+    for sira, adim in enumerate(adimlar, start=1):
+        satirlar.append({
+            "Adım": sira,
+            "Genişletilen": adim.genisletilen,
+            "OPEN": liste_metni(adim.open_list),
+            "CLOSED": ", ".join(adim.closed_list),
+        })
+    return satirlar
+
+
+def adim_secimi(adet, ad):
+    if adet == 1:
+        return 1
+    return st.slider("Adım", 1, adet, 1, key=f"adim_{ad}_{adet}")
+
+
+def adim_adim_goster(sonuclar):
+    st.subheader("Adım adım")
+    adlar = [sonuc.algoritma for sonuc in sonuclar]
+    secilen = st.selectbox("Algoritma", adlar, key="adim_algoritma")
+    adimlar = sonuclar[adlar.index(secilen)].adimlar
+    if not adimlar:
+        st.info("Bu algoritma için adım kaydı yok.")
+        return
+
+    sira = adim_secimi(len(adimlar), secilen)
+    adim = adimlar[sira - 1]
+    st.write(f"**Genişletilen:** {adim.genisletilen}")
+    st.write(f"**OPEN:** {liste_metni(adim.open_list)}")
+    st.write(f"**CLOSED:** {', '.join(adim.closed_list)}")
+
+    with st.expander("Tüm adımlar"):
+        st.dataframe(adim_tablosu(adimlar), hide_index=True)
+
+
 st.title("Arama Laboratuvarı")
 
 st.session_state.setdefault("kapali_secim", [])
@@ -143,3 +193,4 @@ if sonuclar:
     st.dataframe(tablo_satirlari(sonuclar), hide_index=True)
     grafikleri_goster(sonuclar)
     haritayi_goster(sonuclar)
+    adim_adim_goster(sonuclar)
