@@ -176,12 +176,9 @@ def toplam_sure_goster(sonuc):
 
 
 def alt_satir(sonuc, doldurulan):
-    sol, sag = st.columns(2)
-    with sol:
-        toplam_sure_goster(sonuc)
-    with sag:
-        if sonuc.gercek_tani is not None:
-            gercek_tani_bolumu(sonuc, doldurulan)
+    toplam_sure_goster(sonuc)
+    if sonuc.gercek_tani is not None:
+        gercek_tani_bolumu(sonuc, doldurulan)
 
 
 def gercek_tani_bolumu(sonuc, doldurulan):

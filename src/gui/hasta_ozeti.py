@@ -36,14 +36,15 @@ KUTU_STILI = "border:1px solid rgba(128,128,128,0.4);border-radius:6px;padding:2
 ROZET_STILI = "border:1px solid rgba(128,128,128,0.4);border-radius:12px;padding:1px 9px;font-size:0.85rem;"
 
 
-def vital_kutulari(vital):
-    kutular = []
-    for ad, (etiket, birim, _) in VITAL_BILGISI.items():
-        kutular.append(
-            f'<div style="{KUTU_STILI}"><div style="font-size:0.7rem;opacity:0.65">{escape(etiket)}</div>'
-            f'<div style="font-weight:600">{getattr(vital, ad)} <span style="font-weight:400">{escape(birim)}</span></div></div>'
-        )
-    return '<div style="display:flex;flex-wrap:wrap;gap:6px">' + "".join(kutular) + "</div>"
+def vital_degeri(ad, vital, birim):
+    if ad == "agri":
+        return f"{vital.agri} / 10"
+    return f'{getattr(vital, ad)} <span style="font-weight:400">{escape(birim)}</span>'
+
+
+def vital_kutusu(ad, etiket, birim, vital):
+    return (f'<div style="{KUTU_STILI}"><div style="font-size:0.7rem;opacity:0.65">{escape(etiket)}</div>'
+            f'<div style="font-weight:600;font-size:0.9rem">{vital_degeri(ad, vital, birim)}</div></div>')
 
 
 def var_olan_listesi(nesne):
@@ -66,8 +67,9 @@ def rozet_satiri(baslik, parcalar):
 
 
 def kompakt_ozet_goster(hasta):
-    sol, sag = st.columns([1, 5], vertical_alignment="center")
-    sol.markdown(f"**Hasta:** {hasta.yas} yaş · {hasta.cinsiyet} · {hasta.giris_noktasi}")
-    sag.markdown(vital_kutulari(hasta.vital), unsafe_allow_html=True)
+    st.markdown(f"**Hasta:** {hasta.yas} yaş · {hasta.cinsiyet} · {hasta.giris_noktasi}")
+    kolonlar = st.columns(8)
+    for kolon, (ad, (etiket, birim, _)) in zip(kolonlar, VITAL_BILGISI.items()):
+        kolon.markdown(vital_kutusu(ad, etiket, birim, hasta.vital), unsafe_allow_html=True)
     st.markdown(rozet_satiri("Belirtiler", var_olan_listesi(hasta.belirtiler))
                 + rozet_satiri("Öykü", var_olan_listesi(hasta.oyku)), unsafe_allow_html=True)
