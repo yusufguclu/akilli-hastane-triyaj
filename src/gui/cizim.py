@@ -70,3 +70,13 @@ def tasarruf_cizgi_grafigi(derinlikler, sirasiz_tasarruf, sirali_tasarruf):
     ax.legend()
     fig.tight_layout()
     return fig
+
+
+def karsilastirma_cubuk_grafikleri(algoritmalar, maliyetler, dugum_sayilari):
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3))
+    ax1.bar(algoritmalar, maliyetler)
+    ax1.set_title("Yol maliyeti (sn)")
+    ax2.bar(algoritmalar, dugum_sayilari)
+    ax2.set_title("Genişletilen düğüm sayısı")
+    fig.tight_layout()
+    return fig
