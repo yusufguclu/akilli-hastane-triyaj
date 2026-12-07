@@ -17,6 +17,7 @@ ALGORITMALAR = ["BFS", "DFS", "IDS", "UCS", "Greedy", "A*"]
 graf_bilgisi = Graf()
 dugum_idleri = list(graf_bilgisi.dugumler)
 kenarlar = graf_bilgisi.kenarlar
+KENAR_SECENEKLERI = list(range(len(kenarlar)))
 
 
 def dugum_metni(dugum_id):
@@ -28,17 +29,17 @@ def kenar_metni(sira):
     return f"{kenar['a']} – {kenar['b']} ({kenar['tur']}, {kenar['maliyet']} sn)"
 
 
-def kenar_sirasi(a, b):
-    for sira, kenar in enumerate(kenarlar):
-        if {kenar["a"], kenar["b"]} == {a, b}:
-            return sira
+def kenar_secenegi(a, b):
+    for secenek in KENAR_SECENEKLERI:
+        if {kenarlar[secenek]["a"], kenarlar[secenek]["b"]} == {a, b}:
+            return secenek
 
 
 def asansor_arizasi_ekle():
-    sira = kenar_sirasi("ASN_A_K1", "ASN_A_K2")
-    secili = st.session_state["kapali_secim"]
-    if sira not in secili:
-        st.session_state["kapali_secim"] = secili + [sira]
+    secenek = kenar_secenegi("ASN_A_K1", "ASN_A_K2")
+    secili = st.session_state["arama_kapali"]
+    if secenek not in secili:
+        st.session_state["arama_kapali"] = secili + [secenek]
 
 
 def bilgili_fonksiyon(algoritma):
@@ -106,7 +107,7 @@ def haritayi_goster(sonuclar):
     sonuc = sonuclar[adlar.index(secilen)]
     if not sonuc.bulundu:
         st.warning("Bu algoritma yol bulamadı.")
-    fig = harita_ciz(graf_bilgisi, sonuc.yol, st.session_state["arama_kapali"])
+    fig = harita_ciz(graf_bilgisi, sonuc.yol, st.session_state["arama_sonuc_kapali"])
     st.pyplot(fig)
     plt.close(fig)
 
@@ -163,15 +164,16 @@ def adim_adim_goster(sonuclar):
 
 st.title("Arama Laboratuvarı")
 
-st.session_state.setdefault("kapali_secim", [])
+st.session_state.setdefault("arama_kapali", [])
 
 k1, k2 = st.columns(2)
 baslangic = k1.selectbox("Başlangıç", dugum_idleri, format_func=dugum_metni,
-                         index=dugum_idleri.index("AMBULANS_RAMPASI"))
+                         index=dugum_idleri.index("AMBULANS_RAMPASI"), key="arama_baslangic")
 hedef = k2.selectbox("Hedef", dugum_idleri, format_func=dugum_metni,
-                     index=dugum_idleri.index("AMELIYATHANE"))
+                     index=dugum_idleri.index("AMELIYATHANE"), key="arama_hedef")
 
-st.multiselect("Kapalı kenarlar", range(len(kenarlar)), format_func=kenar_metni, key="kapali_secim")
+st.multiselect("Kapalı kenarlar", KENAR_SECENEKLERI, format_func=kenar_metni,
+               placeholder="Kapatılacak kenarları seç", key="arama_kapali")
 st.button("Örnek: A asansörü arızalı", on_click=asansor_arizasi_ekle)
 
 sezgisel = st.selectbox("Sezgisel (yalnızca Greedy ve A* kullanır)", ["MANHATTAN", "SLD"])
@@ -180,11 +182,11 @@ secilenler = algoritma_secimi()
 
 if st.button("Çalıştır", type="primary"):
     st.session_state["arama_sonuclari"] = [
-        algoritma_calistir(ad, baslangic, hedef, sezgisel, st.session_state["kapali_secim"])
+        algoritma_calistir(ad, baslangic, hedef, sezgisel, st.session_state["arama_kapali"])
         for ad in secilenler
     ]
-    st.session_state["arama_kapali"] = [
-        (kenarlar[sira]["a"], kenarlar[sira]["b"]) for sira in st.session_state["kapali_secim"]
+    st.session_state["arama_sonuc_kapali"] = [
+        (kenarlar[sira]["a"], kenarlar[sira]["b"]) for sira in st.session_state["arama_kapali"]
     ]
 
 sonuclar = st.session_state.get("arama_sonuclari")
