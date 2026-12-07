@@ -1,0 +1,29 @@
+[theme]
+base = "light"
+
+[theme.light]
+primaryColor = "#1E3A8A"
+backgroundColor = "#EEF2F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111827"
+borderColor = "#D1D9E6"
+baseRadius = "6px"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+
+[theme.light.sidebar]
+backgroundColor = "#1E3A8A"
+secondaryBackgroundColor = "#3355B0"
+textColor = "#FFFFFF"
+primaryColor = "#BFDBFE"
+
+[theme.dark]
+primaryColor = "#EF4444"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#111A2E"
+textColor = "#E2E8F0"
+borderColor = "#1E293B"
+baseRadius = "6px"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+
+[theme.dark.sidebar]
+backgroundColor = "#0F172A"
