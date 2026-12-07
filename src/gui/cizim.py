@@ -80,3 +80,66 @@ def karsilastirma_cubuk_grafikleri(algoritmalar, maliyetler, dugum_sayilari):
     ax2.set_title("Genişletilen düğüm sayısı")
     fig.tight_layout()
     return fig
+
+
+KAT_ARALIGI = 25
+KENAR_STILLERI = {
+    "koridor": {"color": "gray", "linewidth": 1},
+    "asansor": {"color": "tab:blue", "linestyle": "--", "linewidth": 1.5},
+    "merdiven": {"color": "tab:green", "linestyle": "--", "linewidth": 1.5},
+    "kopru": {"color": "tab:orange", "linewidth": 2.5},
+}
+
+
+def harita_noktasi(dugum):
+    return dugum["x"], dugum["y"] + dugum["kat"] * KAT_ARALIGI
+
+
+def kenari_ciz(ax, graf, kenar, kapali_mi):
+    x1, y1 = harita_noktasi(graf.dugum(kenar["a"]))
+    x2, y2 = harita_noktasi(graf.dugum(kenar["b"]))
+    if kapali_mi:
+        ax.plot([x1, x2], [y1, y2], color="red", linestyle="--", linewidth=3.5, zorder=3)
+        ax.text((x1 + x2) / 2, (y1 + y2) / 2, "✕", color="red", fontsize=14,
+                ha="center", va="center", zorder=6)
+    else:
+        ax.plot([x1, x2], [y1, y2], zorder=1, **KENAR_STILLERI[kenar["tur"]])
+
+
+def dugumu_ciz(ax, dugum_id, dugum):
+    x, y = harita_noktasi(dugum)
+    if dugum["tur"] in ("unite", "giris"):
+        ax.plot(x, y, "o", color="navy", markersize=9, zorder=4)
+        ax.text(x, y + 1.8, dugum_id, fontsize=7, ha="center", zorder=5)
+    else:
+        ax.plot(x, y, "o", color="gray", markersize=4, zorder=4)
+
+
+def yolu_ciz(ax, graf, yol):
+    noktalar = [harita_noktasi(graf.dugum(dugum_id)) for dugum_id in yol]
+    ax.plot([x for x, y in noktalar], [y for x, y in noktalar],
+            color="magenta", linewidth=4, alpha=0.8, zorder=7)
+    ax.plot(*noktalar[0], "o", color="limegreen", markersize=16, zorder=8)
+    ax.plot(*noktalar[-1], "o", color="red", markersize=16, zorder=8)
+
+
+def harita_ciz(graf, yol, kapali_kenarlar):
+    kapali_kume = {frozenset(cift) for cift in kapali_kenarlar}
+    fig, ax = plt.subplots(figsize=(12, 7))
+
+    for kenar in graf.kenarlar:
+        kapali_mi = frozenset((kenar["a"], kenar["b"])) in kapali_kume
+        kenari_ciz(ax, graf, kenar, kapali_mi)
+    for dugum_id, dugum in graf.dugumler.items():
+        dugumu_ciz(ax, dugum_id, dugum)
+    if yol:
+        yolu_ciz(ax, graf, yol)
+
+    katlar = sorted({dugum["kat"] for dugum in graf.dugumler.values()})
+    for kat in katlar:
+        ax.text(-5, kat * KAT_ARALIGI + 7.5, f"Kat {kat}", fontsize=11, ha="right", va="center")
+
+    ax.set_xlim(-14, 78)
+    ax.axis("off")
+    fig.tight_layout()
+    return fig
