@@ -5,6 +5,7 @@ from src.adversarial.alfabeta import budama_analizi
 from src.adversarial.oyun import PAS
 from src.core.modeller import AcilVaka, KaynakDurumu, PlanliOperasyon
 from src.gui.cizim import dugum_cubuk_grafigi, tasarruf_cizgi_grafigi
+from src.gui.kalici import kalici
 from src.senaryo import hastane_durumu_uret
 
 YBU = "YBU_YATAGI"
@@ -37,10 +38,11 @@ def buyuk_ornek():
 
 
 def hastane_durumunu_sec():
-    secim = st.radio("Hastane durumu", ["Büyük örnek", "Rastgele (tohumlu)"], horizontal=True)
+    secim = kalici(st.radio, "kaynak_durum", "Büyük örnek", "Hastane durumu",
+                   ["Büyük örnek", "Rastgele (tohumlu)"], horizontal=True)
     if secim == "Büyük örnek":
         return buyuk_ornek(), "buyuk"
-    tohum = int(st.number_input("Tohum", min_value=0, value=7, step=1))
+    tohum = int(kalici(st.number_input, "kaynak_tohum", 7, "Tohum", min_value=0, step=1))
     return hastane_durumu_uret(tohum), f"rastgele{tohum}"
 
 
@@ -123,9 +125,12 @@ st.caption("MAX = Acil Triyaj Masası, MIN = Planlı Operasyon Yönetimi. "
 hastane, anahtar = hastane_durumunu_sec()
 
 s1, s2, s3 = st.columns(3)
-ybu = s1.number_input("Boş YBÜ yatağı", 0, 20, hastane.bos_ybu_yatagi, key=f"ybu_{anahtar}")
-ameliyathane = s2.number_input("Boş ameliyathane", 0, 20, hastane.bos_ameliyathane, key=f"ameliyathane_{anahtar}")
-ekip = s3.number_input("Müsait cerrahi ekip", 0, 20, hastane.musait_cerrahi_ekip, key=f"ekip_{anahtar}")
+ybu = kalici(s1.number_input, f"ybu_{anahtar}", hastane.bos_ybu_yatagi,
+             "Boş YBÜ yatağı", min_value=0, max_value=20)
+ameliyathane = kalici(s2.number_input, f"ameliyathane_{anahtar}", hastane.bos_ameliyathane,
+                      "Boş ameliyathane", min_value=0, max_value=20)
+ekip = kalici(s3.number_input, f"ekip_{anahtar}", hastane.musait_cerrahi_ekip,
+              "Müsait cerrahi ekip", min_value=0, max_value=20)
 
 t1, t2 = st.columns(2)
 with t1:
@@ -136,8 +141,8 @@ with t2:
 durum = KaynakDurumu(int(ybu), int(ameliyathane), int(ekip),
                      acil_vakalari_kur(acil_satirlar), planli_operasyonlari_kur(planli_satirlar))
 
-derinlik = st.slider("Derinlik sınırı", 1, 10, 6)
-sirali = st.checkbox("Sıralı hamle (move ordering)")
+derinlik = kalici(st.slider, "kaynak_derinlik", 6, "Derinlik sınırı", 1, 10)
+sirali = kalici(st.checkbox, "kaynak_sirali", False, "Sıralı hamle (move ordering)")
 
 sirasiz_sonuc = budama_analizi(durum, derinlik, False)
 sirali_sonuc = budama_analizi(durum, derinlik, True)

@@ -3,6 +3,7 @@ import streamlit as st
 
 from src.core.graf import Graf
 from src.gui.cizim import harita_ciz, karsilastirma_cubuk_grafikleri
+from src.gui.kalici import deger_yaz, gecersizse_sifirla, kalici
 from src.search.bilgisiz import bfs, dfs, ids, ucs
 
 try:
@@ -39,7 +40,7 @@ def asansor_arizasi_ekle():
     secenek = kenar_secenegi("ASN_A_K1", "ASN_A_K2")
     secili = st.session_state["arama_kapali"]
     if secenek not in secili:
-        st.session_state["arama_kapali"] = secili + [secenek]
+        deger_yaz("arama_kapali", secili + [secenek])
 
 
 def bilgili_fonksiyon(algoritma):
@@ -54,7 +55,7 @@ def algoritma_secimi():
     for kolon, ad in zip(kolonlar, ALGORITMALAR):
         hazir = ad in BILGISIZ or bilgili_fonksiyon(ad) is not None
         with kolon:
-            if st.checkbox(ad, value=hazir, disabled=not hazir, key=f"algo_{ad}"):
+            if kalici(st.checkbox, f"algo_{ad}", hazir, ad, disabled=not hazir):
                 secilenler.append(ad)
             if not hazir:
                 st.caption("Rol 4'ün modülü bekleniyor")
@@ -103,7 +104,9 @@ def grafikleri_goster(sonuclar):
 def haritayi_goster(sonuclar):
     st.subheader("Harita")
     adlar = [sonuc.algoritma for sonuc in sonuclar]
-    secilen = st.selectbox("Haritada yolu gösterilecek algoritma", adlar)
+    gecersizse_sifirla("arama_harita_algoritma", adlar)
+    secilen = kalici(st.selectbox, "arama_harita_algoritma", adlar[0],
+                     "Haritada yolu gösterilecek algoritma", adlar)
     sonuc = sonuclar[adlar.index(secilen)]
     if not sonuc.bulundu:
         st.warning("Bu algoritma yol bulamadı.")
@@ -140,13 +143,15 @@ def adim_tablosu(adimlar):
 def adim_secimi(adet, ad):
     if adet == 1:
         return 1
-    return st.slider("Adım", 1, adet, 1, key=f"adim_{ad}_{adet}")
+    anahtar = f"arama_adim_{st.session_state['arama_no']}_{ad}_{adet}"
+    return kalici(st.slider, anahtar, 1, "Adım", 1, adet)
 
 
 def adim_adim_goster(sonuclar):
     st.subheader("Adım adım")
     adlar = [sonuc.algoritma for sonuc in sonuclar]
-    secilen = st.selectbox("Algoritma", adlar, key="adim_algoritma")
+    gecersizse_sifirla("arama_adim_algoritma", adlar)
+    secilen = kalici(st.selectbox, "arama_adim_algoritma", adlar[0], "Algoritma", adlar)
     adimlar = sonuclar[adlar.index(secilen)].adimlar
     if not adimlar:
         st.info("Bu algoritma için adım kaydı yok.")
@@ -164,23 +169,25 @@ def adim_adim_goster(sonuclar):
 
 st.title("Arama Laboratuvarı")
 
-st.session_state.setdefault("arama_kapali", [])
+st.session_state.setdefault("arama_no", 0)
 
 k1, k2 = st.columns(2)
-baslangic = k1.selectbox("Başlangıç", dugum_idleri, format_func=dugum_metni,
-                         index=dugum_idleri.index("AMBULANS_RAMPASI"), key="arama_baslangic")
-hedef = k2.selectbox("Hedef", dugum_idleri, format_func=dugum_metni,
-                     index=dugum_idleri.index("AMELIYATHANE"), key="arama_hedef")
+baslangic = kalici(k1.selectbox, "arama_baslangic", "AMBULANS_RAMPASI", "Başlangıç",
+                   dugum_idleri, format_func=dugum_metni)
+hedef = kalici(k2.selectbox, "arama_hedef", "AMELIYATHANE", "Hedef",
+               dugum_idleri, format_func=dugum_metni)
 
-st.multiselect("Kapalı kenarlar", KENAR_SECENEKLERI, format_func=kenar_metni,
-               placeholder="Kapatılacak kenarları seç", key="arama_kapali")
+kalici(st.multiselect, "arama_kapali", [], "Kapalı kenarlar", KENAR_SECENEKLERI,
+       format_func=kenar_metni, placeholder="Kapatılacak kenarları seç")
 st.button("Örnek: A asansörü arızalı", on_click=asansor_arizasi_ekle)
 
-sezgisel = st.selectbox("Sezgisel (yalnızca Greedy ve A* kullanır)", ["MANHATTAN", "SLD"])
+sezgisel = kalici(st.selectbox, "arama_sezgisel", "MANHATTAN",
+                  "Sezgisel (yalnızca Greedy ve A* kullanır)", ["MANHATTAN", "SLD"])
 
 secilenler = algoritma_secimi()
 
 if st.button("Çalıştır", type="primary"):
+    st.session_state["arama_no"] += 1
     st.session_state["arama_sonuclari"] = [
         algoritma_calistir(ad, baslangic, hedef, sezgisel, st.session_state["arama_kapali"])
         for ad in secilenler

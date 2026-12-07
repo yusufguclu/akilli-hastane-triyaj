@@ -6,12 +6,14 @@ from src.fuzzy.bulaniklastirma import GIRIS_KUMELERI, CIKIS_KUMELERI
 from src.fuzzy.mamdani import KURALLAR
 from src.fuzzy.triyaj import triyaj_yap
 from src.gui.cizim import uyelik_grafigi, cikis_grafigi
+from src.gui.kalici import kalici
 from src.gui.ortak import renkli_kutu
 
 
 def kaydirici(etiket, degisken, varsayilan, adim=1):
     alt, ust = VITAL_ARALIKLARI[degisken]
-    return st.slider(etiket, alt, ust, varsayilan, step=adim)
+    return kalici(st.slider, f"bulanik_{degisken}", varsayilan, etiket,
+                  min_value=alt, max_value=ust, step=adim)
 
 
 def girisleri_al():

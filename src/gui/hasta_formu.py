@@ -6,6 +6,7 @@ from src.core.modeller import (
     BELIRTI_SECENEKLERI, GIRIS_NOKTALARI, TETKIK_SECENEKLERI, VITAL_ARALIKLARI,
     Belirtiler, Hasta, Oyku, Tetkikler, VitalBulgular,
 )
+from src.gui.kalici import kalici
 
 # alan adi: (etiket, birim, varsayilan normal deger)
 VITAL_BILGISI = {
@@ -32,21 +33,22 @@ def vital_sekmesi(on_ek):
     for ad, (etiket, birim, varsayilan) in VITAL_BILGISI.items():
         alt, ust = VITAL_ARALIKLARI[ad]
         adim = 0.1 if ad == "ates" else 1
-        degerler[ad] = st.number_input(f"{etiket} ({birim})", alt, ust, varsayilan,
-                                       step=adim, key=f"{on_ek}_{ad}")
-    yas = st.number_input("Yaş", 0, 110, 40, key=f"{on_ek}_yas")
-    cinsiyet = st.selectbox("Cinsiyet", ["K", "E"], key=f"{on_ek}_cinsiyet")
-    giris = st.selectbox("Giriş noktası", GIRIS_NOKTALARI, key=f"{on_ek}_giris")
+        degerler[ad] = kalici(st.number_input, f"{on_ek}_{ad}", varsayilan, f"{etiket} ({birim})",
+                              min_value=alt, max_value=ust, step=adim)
+    yas = kalici(st.number_input, f"{on_ek}_yas", 40, "Yaş", min_value=0, max_value=110)
+    cinsiyet = kalici(st.selectbox, f"{on_ek}_cinsiyet", "K", "Cinsiyet", ["K", "E"])
+    giris = kalici(st.selectbox, f"{on_ek}_giris", GIRIS_NOKTALARI[0], "Giriş noktası", GIRIS_NOKTALARI)
     return VitalBulgular(**degerler), yas, cinsiyet, giris
 
 
 def belirti_alani(on_ek, alan):
     anahtar = f"{on_ek}_{alan.name}"
     if alan.name in BELIRTI_SECENEKLERI:
-        return st.selectbox(alan.name, BELIRTI_SECENEKLERI[alan.name], key=anahtar)
+        secenekler = BELIRTI_SECENEKLERI[alan.name]
+        return kalici(st.selectbox, anahtar, secenekler[0], alan.name, secenekler)
     if alan.type is bool:
-        return st.checkbox(alan.name, key=anahtar)
-    return st.number_input(alan.name, 0, 720, 0, key=anahtar)
+        return kalici(st.checkbox, anahtar, False, alan.name)
+    return kalici(st.number_input, anahtar, 0, alan.name, min_value=0, max_value=720)
 
 
 def belirti_sekmesi(on_ek):
@@ -63,7 +65,7 @@ def oyku_sekmesi(on_ek):
     degerler = {}
     for sira, alan in enumerate(fields(Oyku)):
         with kolonlar[sira % 3]:
-            degerler[alan.name] = st.checkbox(alan.name, key=f"{on_ek}_{alan.name}")
+            degerler[alan.name] = kalici(st.checkbox, f"{on_ek}_{alan.name}", False, alan.name)
     return Oyku(**degerler)
 
 
@@ -71,10 +73,10 @@ def tetkik_alani(on_ek, alan):
     ad = alan.name
     anahtar = f"{on_ek}_{ad}"
     if ad in TETKIK_SECENEKLERI:
-        secim = st.selectbox(ad, [YAPILMADI] + TETKIK_SECENEKLERI[ad], key=anahtar)
+        secim = kalici(st.selectbox, anahtar, YAPILMADI, ad, [YAPILMADI] + TETKIK_SECENEKLERI[ad])
         return None if secim == YAPILMADI else secim
-    if st.checkbox(f"{ad} yapıldı", key=f"{anahtar}_yapildi"):
-        return st.number_input(ad, min_value=0.0, value=TETKIK_VARSAYILAN[ad], key=anahtar)
+    if kalici(st.checkbox, f"{anahtar}_yapildi", False, f"{ad} yapıldı"):
+        return kalici(st.number_input, anahtar, TETKIK_VARSAYILAN[ad], ad, min_value=0.0)
     return None
 
 
