@@ -7,6 +7,7 @@ from src.core.graf import Graf
 from src.gui.cizim import harita_ciz
 from src.gui.hasta_formu import hasta_formu
 from src.gui.hasta_ozeti import ozet_goster
+from src.gui.kalici import deger_yaz, kalici
 from src.gui.ornek_veri import eksikleri_doldur
 from src.gui.ortak import renkli_kutu
 from src.pipeline import hasta_yolculugu, tani_dogru_mu, toplam_sure_hesapla
@@ -23,13 +24,13 @@ def kenar_metni(sira):
 
 
 def yeni_tohum():
-    st.session_state["senaryo_tohum"] = random.randint(0, 9999)
+    deger_yaz("senaryo_tohum", random.randint(0, 9999))
 
 
 def rastgele_girdileri_al():
     c1, c2, c3 = st.columns([3, 2, 1], vertical_alignment="bottom")
-    tani = c1.selectbox("Tanı", ["rastgele"] + list(TANI_PROFILLERI), key="senaryo_tani")
-    tohum = c2.number_input("Tohum", min_value=0, step=1, key="senaryo_tohum")
+    tani = kalici(c1.selectbox, "senaryo_tani", "rastgele", "Tanı", ["rastgele"] + list(TANI_PROFILLERI))
+    tohum = kalici(c2.number_input, "senaryo_tohum", 42, "Tohum", min_value=0, step=1)
     c3.button("🎲 Yeni tohum", on_click=yeni_tohum)
     return tani, int(tohum)
 
@@ -46,6 +47,12 @@ def rastgele_calistir(tani, tohum, kapali):
 
 def gercek_tani_ac():
     st.session_state["senaryo_gercek_goster"] = True
+
+
+def baslik(ad, alan, doldurulan):
+    if alan in doldurulan:
+        return f"{ad} (örnek)"
+    return ad
 
 
 def daire_numarasi(sira):
@@ -73,7 +80,7 @@ def bacak_satiri(sira, bacak, kalin):
 def bacak_secimi(adet):
     if adet == 1:
         return 1
-    return st.slider("Bacak", 1, adet, 1, key=f"senaryo_bacak_{st.session_state['senaryo_no']}")
+    return kalici(st.slider, f"senaryo_bacak_{st.session_state['senaryo_no']}", 1, "Bacak", 1, adet)
 
 
 def harita_goster(sonuc, sira):
@@ -83,15 +90,15 @@ def harita_goster(sonuc, sira):
     plt.close(fig)
 
 
-def triyaj_kutusu(triyaj):
+def triyaj_kutusu(triyaj, doldurulan):
     with st.container(border=True):
-        st.subheader("Triyaj")
+        st.subheader(baslik("Triyaj", "triyaj", doldurulan))
         renkli_kutu(triyaj.renk, triyaj.aciliyet)
 
 
-def tani_kutusu(tani_gecmisi):
+def tani_kutusu(tani_gecmisi, doldurulan):
     with st.container(border=True):
-        st.subheader("Tanı")
+        st.subheader(baslik("Tanı", "tani_gecmisi", doldurulan))
         for sira, tani in enumerate(tani_gecmisi, start=1):
             st.write(f"**{sira}. tur:** {tani.durum} · ön tanılar: {', '.join(tani.on_tanilar) or 'yok'}")
             if tani.istenen_tetkikler:
@@ -102,9 +109,9 @@ def tani_kutusu(tani_gecmisi):
         st.caption("Ayrıntılı açıklama için Tanı & Açıklama sayfası")
 
 
-def kaynak_kutusu(karar):
+def kaynak_kutusu(karar, doldurulan):
     with st.container(border=True):
-        st.subheader("Kaynak kararı")
+        st.subheader(baslik("Kaynak kararı", "kaynak_karari", doldurulan))
         if karar is None:
             st.write("Kaynak gerekmedi.")
             return
@@ -115,7 +122,7 @@ def kaynak_kutusu(karar):
                      f"tasarruf: %{ist.tasarruf_yuzdesi}")
 
 
-def yolculuk_bolumu(sonuc):
+def yolculuk_bolumu(sonuc, doldurulan):
     st.header("Hasta yolculuğu")
     sira = bacak_secimi(len(sonuc.yolculuk))
     satirlar = [bacak_satiri(i, bacak, i == sira) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
@@ -123,11 +130,12 @@ def yolculuk_bolumu(sonuc):
 
     sol, sag = st.columns([3, 2])
     with sol:
+        st.subheader(baslik("Rota", "yolculuk", doldurulan))
         harita_goster(sonuc, sira)
     with sag:
-        triyaj_kutusu(sonuc.triyaj)
-        tani_kutusu(sonuc.tani_gecmisi)
-        kaynak_kutusu(sonuc.kaynak_karari)
+        triyaj_kutusu(sonuc.triyaj, doldurulan)
+        tani_kutusu(sonuc.tani_gecmisi, doldurulan)
+        kaynak_kutusu(sonuc.kaynak_karari, doldurulan)
 
 
 def toplam_sure_goster(sonuc):
@@ -150,24 +158,23 @@ def gercek_tani_bolumu(sonuc, doldurulan):
     st.write(f"**Sistemin son ön tanısı:** {son_tani[0] if son_tani else 'yok'}")
     st.write(f"**Eşleşti mi:** {'✔' if dogru else '✘'}")
     if "tani_gecmisi" in doldurulan:
-        st.caption("Tanı geçmişi örnek veri olduğu için karşılaştırma anlamsızdır.")
+        st.caption("Sistem tanısı örnek veri olduğu için karşılaştırma anlamlı değil.")
 
 
 st.title("Senaryo (Ana Demo)")
 
-st.session_state.setdefault("senaryo_tohum", 42)
-st.session_state.setdefault("senaryo_kapali", [])
 st.session_state.setdefault("senaryo_no", 0)
 st.session_state.setdefault("senaryo_gercek_goster", False)
 
-kaynak = st.radio("Hasta kaynağı", ["Rastgele senaryo", "Formdan hasta"], horizontal=True, key="senaryo_kaynak")
+kaynak = kalici(st.radio, "senaryo_kaynak", "Rastgele senaryo", "Hasta kaynağı",
+                ["Rastgele senaryo", "Formdan hasta"], horizontal=True)
 if kaynak == "Rastgele senaryo":
     tani, tohum = rastgele_girdileri_al()
 else:
     form_hastasi = hasta_formu("senaryo")
 
-st.multiselect("Kapalı kenarlar", KENAR_SECENEKLERI, format_func=kenar_metni,
-               placeholder="Kapatılacak kenarları seç", key="senaryo_kapali")
+kalici(st.multiselect, "senaryo_kapali", [], "Kapalı kenarlar", KENAR_SECENEKLERI,
+       format_func=kenar_metni, placeholder="Kapatılacak kenarları seç")
 
 if st.button("Senaryoyu çalıştır", type="primary"):
     kapali = kapali_kenar_ciftleri()
@@ -187,7 +194,7 @@ if sonuc is not None:
         st.warning(f"Pipeline henüz tamamlanmadı: {', '.join(doldurulan)} örnek veridir.")
     st.subheader("Hasta")
     ozet_goster(sonuc.hasta)
-    yolculuk_bolumu(sonuc)
+    yolculuk_bolumu(sonuc, doldurulan)
     toplam_sure_goster(sonuc)
     if sonuc.gercek_tani is not None:
         gercek_tani_bolumu(sonuc, doldurulan)

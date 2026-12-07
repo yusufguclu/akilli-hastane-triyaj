@@ -7,6 +7,7 @@ from src.core.modeller import DURUM_KESIN, DURUM_TETKIK_GEREKLI
 from src.fuzzy.triyaj import triyaj_yap
 from src.gui.hasta_formu import hasta_formu
 from src.gui.hasta_ozeti import ozet_goster
+from src.gui.kalici import kalici
 from src.logic.aciklama import neden
 from src.logic.cikarim import tani_koy
 from src.logic.olgu_uretici import kural_tabanini_yukle
@@ -18,8 +19,8 @@ KURAL_DOSYASI = Path(__file__).resolve().parents[3] / "data" / "kurallar.json"
 
 def senaryodan_hasta():
     c1, c2 = st.columns(2)
-    tani = c1.selectbox("Tanı", ["rastgele"] + list(TANI_PROFILLERI))
-    tohum = c2.number_input("Tohum", min_value=0, value=42, step=1)
+    tani = kalici(c1.selectbox, "tani_tani", "rastgele", "Tanı", ["rastgele"] + list(TANI_PROFILLERI))
+    tohum = kalici(c2.number_input, "tani_tohum", 42, "Tohum", min_value=0, step=1)
     if st.button("Hasta üret"):
         gercek = None if tani == "rastgele" else tani
         hasta, gizli_tetkikler, gercek_tani = senaryo_uret(int(tohum), gercek)
@@ -123,7 +124,7 @@ def neden_bolumu(sonuc, anahtar):
     varsayilan = 0
     if sonuc.on_tanilar and sonuc.on_tanilar[0] in olgular:
         varsayilan = olgular.index(sonuc.on_tanilar[0])
-    olgu = st.selectbox("Olgu", olgular, index=varsayilan, key=anahtar)
+    olgu = kalici(st.selectbox, anahtar, olgular[varsayilan], "Olgu", olgular)
     for sira, metin in enumerate(neden(olgu, sonuc.aciklama), start=1):
         st.write(f"{sira}. {metin}")
 
@@ -181,7 +182,8 @@ def gercek_tani_bolumu(turlar):
 
 st.title("Tanı & Açıklama")
 
-kaynak = st.radio("Hasta kaynağı", ["Senaryodan hasta", "Formdan hasta"], horizontal=True)
+kaynak = kalici(st.radio, "tani_hasta_kaynagi", "Senaryodan hasta", "Hasta kaynağı",
+                ["Senaryodan hasta", "Formdan hasta"], horizontal=True)
 if kaynak == "Senaryodan hasta":
     hasta = senaryodan_hasta()
 else:
