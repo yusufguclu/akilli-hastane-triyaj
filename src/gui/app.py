@@ -4,7 +4,7 @@ st.set_page_config(page_title="Akıllı Hastane & Triyaj", layout="wide")
 
 sayfalar = {
     "Demo": [
-        st.Page("sayfalar/senaryo.py", title="Senaryo (Ana Demo)", icon=":material/emergency:", default=True),
+        st.Page("sayfalar/senaryo.py", title="Senaryo (Ana Demo)", icon=":material/local_hospital:", default=True),
     ],
     "Modüller": [
         st.Page("sayfalar/arama.py", title="M2 · Arama Laboratuvarı", icon=":material/route:"),
