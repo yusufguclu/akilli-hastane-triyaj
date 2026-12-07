@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from src.core.graf import Graf
-from src.gui.cizim import karsilastirma_cubuk_grafikleri
+from src.gui.cizim import harita_ciz, karsilastirma_cubuk_grafikleri
 from src.search.bilgisiz import bfs, dfs, ids, ucs
 
 try:
@@ -99,6 +99,18 @@ def grafikleri_goster(sonuclar):
     plt.close(fig)
 
 
+def haritayi_goster(sonuclar):
+    st.subheader("Harita")
+    adlar = [sonuc.algoritma for sonuc in sonuclar]
+    secilen = st.selectbox("Haritada yolu gösterilecek algoritma", adlar)
+    sonuc = sonuclar[adlar.index(secilen)]
+    if not sonuc.bulundu:
+        st.warning("Bu algoritma yol bulamadı.")
+    fig = harita_ciz(graf_bilgisi, sonuc.yol, st.session_state["arama_kapali"])
+    st.pyplot(fig)
+    plt.close(fig)
+
+
 st.title("Arama Laboratuvarı")
 
 st.session_state.setdefault("kapali_secim", [])
@@ -121,9 +133,13 @@ if st.button("Çalıştır", type="primary"):
         algoritma_calistir(ad, baslangic, hedef, sezgisel, st.session_state["kapali_secim"])
         for ad in secilenler
     ]
+    st.session_state["arama_kapali"] = [
+        (kenarlar[sira]["a"], kenarlar[sira]["b"]) for sira in st.session_state["kapali_secim"]
+    ]
 
 sonuclar = st.session_state.get("arama_sonuclari")
 if sonuclar:
     st.subheader("Karşılaştırma")
     st.dataframe(tablo_satirlari(sonuclar), hide_index=True)
     grafikleri_goster(sonuclar)
+    haritayi_goster(sonuclar)
