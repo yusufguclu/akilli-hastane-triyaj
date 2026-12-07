@@ -108,7 +108,7 @@ def renk_rozeti(renk, yazi):
 
 def triyaj_kutusu(triyaj, doldurulan, son_renk=None):
     with st.container(border=True):
-        st.subheader(baslik("Triyaj", "triyaj", doldurulan))
+        st.markdown("#### " + baslik("Triyaj", "triyaj", doldurulan))
         rozet = renk_rozeti(triyaj.renk, f" · {triyaj.aciliyet:.1f}")
         if son_renk and son_renk != triyaj.renk:
             rozet += " → " + renk_rozeti(son_renk, "")
@@ -117,7 +117,7 @@ def triyaj_kutusu(triyaj, doldurulan, son_renk=None):
 
 def tani_kutusu(tani_gecmisi, doldurulan):
     with st.container(border=True):
-        st.subheader(baslik("Tanı", "tani_gecmisi", doldurulan))
+        st.markdown("#### " + baslik("Tanı", "tani_gecmisi", doldurulan))
         for sira, tani in enumerate(tani_gecmisi, start=1):
             st.write(f"**{sira}. tur:** {tani.durum} · ön tanılar: {', '.join(tani.on_tanilar) or 'yok'}")
             if tani.istenen_tetkikler:
@@ -130,7 +130,7 @@ def tani_kutusu(tani_gecmisi, doldurulan):
 
 def kaynak_kutusu(karar, doldurulan):
     with st.container(border=True):
-        st.subheader(baslik("Kaynak kararı", "kaynak_karari", doldurulan))
+        st.markdown("#### " + baslik("Kaynak kararı", "kaynak_karari", doldurulan))
         if karar is None:
             st.write("Kaynak gerekmedi.")
             return
@@ -145,7 +145,7 @@ def zaman_cizelgesi(sonuc, doldurulan):
     st.markdown("#### Hasta yolculuğu")
     sira = bacak_secimi(len(sonuc.yolculuk))
     with st.container(border=True):
-        st.subheader(baslik("Rota", "yolculuk", doldurulan))
+        st.markdown("#### " + baslik("Rota", "yolculuk", doldurulan))
         harita_goster(sonuc, sira)
     satirlar = [bacak_satiri(i, bacak, i == sira) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
     st.markdown("\n".join(satirlar))
@@ -199,13 +199,8 @@ def gercek_tani_bolumu(sonuc, doldurulan):
         st.caption("Sistem tanısı örnek veri olduğu için karşılaştırma anlamlı değil.")
 
 
-BASLIK_STILI = """<style>
-div[data-testid="stHeading"] h3 {font-size: 1.05rem !important; font-weight: 600 !important;}
-</style>"""
-
 st.title("Senaryo (Ana Demo)")
 st.caption("Rastgele bir acil vaka üret; triyaj, tanı, kaynak ve rota adım adım görünsün.")
-st.markdown(BASLIK_STILI, unsafe_allow_html=True)
 
 st.session_state.setdefault("senaryo_no", 0)
 st.session_state.setdefault("senaryo_gercek_goster", False)
