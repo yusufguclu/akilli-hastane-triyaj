@@ -94,3 +94,7 @@ def en_iyi_once_ara(graf, baslangic, hedef, h, algoritma):
 
 def greedy(graf, baslangic, hedef, h):
     return en_iyi_once_ara(graf, baslangic, hedef, h, "GREEDY")
+
+
+def astar(graf, baslangic, hedef, h):
+    return en_iyi_once_ara(graf, baslangic, hedef, h, "ASTAR")
