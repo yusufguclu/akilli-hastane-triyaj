@@ -27,7 +27,7 @@ algoritmalarıyla bulan uçtan uca bir yapay zeka sistemi.
 | 7 | Mantıksal Bilgi Tabanı Mühendisi | | |
 | 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | | |
 | 9 | Bulanık Denetim & Matematiksel Modelleme | | |
-| 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | | |
+| 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | Elif Nisa Tosun | B241200044 |
 
 ## Kurulum (Windows, PowerShell)
 
