@@ -1,8 +1,11 @@
+import matplotlib.pyplot as plt
 import streamlit as st
 
 from src.core.modeller import Hasta, VitalBulgular, VITAL_ARALIKLARI
+from src.fuzzy.bulaniklastirma import GIRIS_KUMELERI, CIKIS_KUMELERI
 from src.fuzzy.mamdani import KURALLAR
 from src.fuzzy.triyaj import triyaj_yap
+from src.gui.cizim import uyelik_grafigi, cikis_grafigi
 
 
 def kaydirici(etiket, degisken, varsayilan, adim=1):
@@ -58,6 +61,18 @@ def kural_tablosu(kural_gucleri):
     return sorted(satirlar, key=lambda satir: satir["Güç"], reverse=True)
 
 
+def grafigi_goster(fig):
+    st.pyplot(fig)
+    plt.close(fig)
+
+
+def uyelik_grafiklerini_goster(degerler):
+    kolonlar = st.columns(3)
+    for sira, (degisken, deger) in enumerate(degerler.items()):
+        with kolonlar[sira % 3]:
+            grafigi_goster(uyelik_grafigi(degisken, GIRIS_KUMELERI[degisken], deger))
+
+
 st.title("Bulanık Triyaj")
 
 sol, sag = st.columns([1, 2])
@@ -74,3 +89,10 @@ with sag:
     st.dataframe(uyelik_tablosu(sonuc.uyelik_dereceleri), hide_index=True)
     st.subheader("Ateşlenen kurallar")
     st.dataframe(kural_tablosu(sonuc.kural_gucleri), hide_index=True)
+
+st.header("1. Bulanıklaştırma")
+degerler = dict(zip(GIRIS_KUMELERI.keys(), girisler))
+uyelik_grafiklerini_goster(degerler)
+
+st.header("2-3. Mamdani çıkarımı ve durulaştırma")
+grafigi_goster(cikis_grafigi(CIKIS_KUMELERI, sonuc.birlesik_cikis, sonuc.aciliyet))
