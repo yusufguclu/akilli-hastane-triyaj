@@ -6,10 +6,9 @@ import streamlit as st
 from src.core.graf import Graf
 from src.gui.cizim import harita_ciz
 from src.gui.hasta_formu import hasta_formu
-from src.gui.hasta_ozeti import ozet_goster
+from src.gui.hasta_ozeti import kompakt_ozet_goster
 from src.gui.kalici import deger_yaz, kalici
 from src.gui.ornek_veri import eksikleri_doldur
-from src.gui.ortak import renkli_kutu
 from src.pipeline import hasta_yolculugu, tani_dogru_mu, toplam_sure_hesapla
 from src.senaryo import TANI_PROFILLERI, hastane_durumu_uret, senaryo_uret
 
@@ -72,13 +71,13 @@ def bacak_satiri(sira, bacak, kalin):
     aciklama = f"{bacak.amac} · {maliyet:g} sn"
     if bacak.bekleme_sn:
         aciklama += f" (+ bekleme {bacak.bekleme_sn} sn)"
-    nokta = "🟢" if kalin else "🔵"
+    nokta = ":green[●]" if kalin else ":blue[●]"
     return f"- {nokta} **{daire_numarasi(sira)} {bacak.nereden} → {bacak.nereye}** · :gray[{aciklama}]"
 
 
 def tur_satiri(sira, tani):
     on_tani = ", ".join(tani.on_tanilar) or "yok"
-    return f"🟣 **{sira}. çıkarım turu** · :gray[{tani.durum} · ön tanı: {on_tani}]"
+    return f":violet[●] **{sira}. çıkarım turu** · :gray[{tani.durum} · ön tanı: {on_tani}]"
 
 
 def bacak_secimi(adet):
@@ -94,10 +93,26 @@ def harita_goster(sonuc, sira):
     plt.close(fig)
 
 
-def triyaj_kutusu(triyaj, doldurulan):
+RENK_ROZETLERI = {
+    "YESIL": ("#15803D", "#FFFFFF", "YEŞİL"),
+    "SARI": ("#FACC15", "#111827", "SARI"),
+    "KIRMIZI": ("#B91C1C", "#FFFFFF", "KIRMIZI"),
+}
+
+
+def renk_rozeti(renk, yazi):
+    zemin, metin, ad = RENK_ROZETLERI[renk]
+    return (f'<span style="background:{zemin};color:{metin};border-radius:6px;padding:3px 12px;'
+            f'font-weight:700">{ad}{yazi}</span>')
+
+
+def triyaj_kutusu(triyaj, doldurulan, son_renk=None):
     with st.container(border=True):
         st.subheader(baslik("Triyaj", "triyaj", doldurulan))
-        renkli_kutu(triyaj.renk, triyaj.aciliyet)
+        rozet = renk_rozeti(triyaj.renk, f" · {triyaj.aciliyet:.1f}")
+        if son_renk and son_renk != triyaj.renk:
+            rozet += " → " + renk_rozeti(son_renk, "")
+        st.markdown(rozet, unsafe_allow_html=True)
 
 
 def tani_kutusu(tani_gecmisi, doldurulan):
@@ -126,39 +141,30 @@ def kaynak_kutusu(karar, doldurulan):
                      f"tasarruf: %{ist.tasarruf_yuzdesi}")
 
 
-def zaman_cizelgesi(sonuc):
-    st.header("Hasta yolculuğu")
+def zaman_cizelgesi(sonuc, doldurulan):
+    st.markdown("#### Hasta yolculuğu")
     sira = bacak_secimi(len(sonuc.yolculuk))
+    with st.container(border=True):
+        st.subheader(baslik("Rota", "yolculuk", doldurulan))
+        harita_goster(sonuc, sira)
     satirlar = [bacak_satiri(i, bacak, i == sira) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
     st.markdown("\n".join(satirlar))
     for no, tani in enumerate(sonuc.tani_gecmisi, start=1):
         st.markdown(tur_satiri(no, tani))
-    toplam_sure_goster(sonuc)
-    return sira
 
 
-def sag_taraf(sonuc, sira, doldurulan):
-    with st.container(border=True):
-        st.subheader(baslik("Rota", "yolculuk", doldurulan))
-        harita_goster(sonuc, sira)
-    kartlar = st.columns(3)
-    with kartlar[0]:
-        triyaj_kutusu(sonuc.triyaj, doldurulan)
-    with kartlar[1]:
-        tani_kutusu(sonuc.tani_gecmisi, doldurulan)
-    with kartlar[2]:
-        kaynak_kutusu(sonuc.kaynak_karari, doldurulan)
+def sag_taraf(sonuc, doldurulan):
+    triyaj_kutusu(sonuc.triyaj, doldurulan, sonuc.tani_gecmisi[-1].son_renk)
+    tani_kutusu(sonuc.tani_gecmisi, doldurulan)
+    kaynak_kutusu(sonuc.kaynak_karari, doldurulan)
 
 
 def yolculuk_bolumu(sonuc, doldurulan):
-    sol, sag = st.columns([2, 5])
+    sol, sag = st.columns([2, 1])
     with sol:
-        with st.container(border=True):
-            st.subheader("Hasta")
-            ozet_goster(sonuc.hasta)
-        sira = zaman_cizelgesi(sonuc)
+        zaman_cizelgesi(sonuc, doldurulan)
     with sag:
-        sag_taraf(sonuc, sira, doldurulan)
+        sag_taraf(sonuc, doldurulan)
 
 
 def toplam_sure_goster(sonuc):
@@ -167,6 +173,15 @@ def toplam_sure_goster(sonuc):
     else:
         st.metric("Toplam süre", f"{toplam_sure_hesapla(sonuc.yolculuk)} sn")
         st.caption("Bacakların yol maliyeti ve bekleme sürelerinin toplamı (örnek veri).")
+
+
+def alt_satir(sonuc, doldurulan):
+    sol, sag = st.columns(2)
+    with sol:
+        toplam_sure_goster(sonuc)
+    with sag:
+        if sonuc.gercek_tani is not None:
+            gercek_tani_bolumu(sonuc, doldurulan)
 
 
 def gercek_tani_bolumu(sonuc, doldurulan):
@@ -184,7 +199,13 @@ def gercek_tani_bolumu(sonuc, doldurulan):
         st.caption("Sistem tanısı örnek veri olduğu için karşılaştırma anlamlı değil.")
 
 
+BASLIK_STILI = """<style>
+div[data-testid="stHeading"] h3 {font-size: 1.05rem !important; font-weight: 600 !important;}
+</style>"""
+
 st.title("Senaryo (Ana Demo)")
+st.caption("Rastgele bir acil vaka üret; triyaj, tanı, kaynak ve rota adım adım görünsün.")
+st.markdown(BASLIK_STILI, unsafe_allow_html=True)
 
 st.session_state.setdefault("senaryo_no", 0)
 st.session_state.setdefault("senaryo_gercek_goster", False)
@@ -216,6 +237,6 @@ if sonuc is not None:
     doldurulan = st.session_state["senaryo_doldurulan"]
     if doldurulan:
         st.warning(f"Pipeline henüz tamamlanmadı: {', '.join(doldurulan)} örnek veridir.")
+    kompakt_ozet_goster(sonuc.hasta)
     yolculuk_bolumu(sonuc, doldurulan)
-    if sonuc.gercek_tani is not None:
-        gercek_tani_bolumu(sonuc, doldurulan)
+    alt_satir(sonuc, doldurulan)
