@@ -21,6 +21,9 @@
 
 - **Streamlit** (Python ile hızlı web arayüzü). Çizimler **matplotlib**.
 - Arayüz algoritma içermez; sadece `pipeline.py`'yi ve modüllerin dışa açık fonksiyonlarını çağırır.
+- Senaryo sayfası `hasta_yolculugu(hasta, gizli_tetkikler, gercek_tani, hastane, kapali_kenarlar) -> SenaryoSonucu` çağırır
+  (parametreler `docs/VERI_SOZLESMELERI.md` Bölüm 7). Gövde şimdilik geçici: yalnızca `hasta`, `gercek_tani`,
+  `kapali_kenarlar` dolu döner; diğer alanlar için sahte veriyle çalış, A* gelince gerçeği gelir.
 - Modüller hazır olmadan başlayabilirsin: `src/core/modeller.py`'deki tiplerle **sahte (örnek) veri** üretip sayfaları kur, modüller geldikçe gerçeğine bağla.
 
 ## 4. Sayfalar

@@ -1,7 +1,7 @@
 """Hasta yolculuğu: modülleri sırayla çağıran hedef tabanlı koordinatör ajan."""
 
 from src.core.modeller import (
-    KIRMIZI_ESIGI, SARI_ESIGI, TETKIK_BILGISI, AcilVaka, KaynakDurumu,
+    KIRMIZI_ESIGI, SARI_ESIGI, TETKIK_BILGISI, AcilVaka, KaynakDurumu, SenaryoSonucu,
 )
 
 MAX_TETKIK_TURU = 2
@@ -75,3 +75,19 @@ def tani_dogru_mu(tani_gecmisi, gercek_tani):
     if not tani_gecmisi or not tani_gecmisi[-1].on_tanilar:
         return False
     return tani_gecmisi[-1].on_tanilar[0] == gercek_tani
+
+
+def hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None,
+                    hastane=None, kapali_kenarlar=None):
+    """Hastayı girişten son üniteye kadar götürür ve SenaryoSonucu döndürür.
+
+    gizli_tetkikler ve gercek_tani yalnızca senaryo üretecinden gelir; GUI formunda None kalır.
+    hastane: yeni hasta gelmeden önceki KaynakDurumu (None ise hastane_durumu_uret()).
+    kapali_kenarlar: [(dugum_a, dugum_b), ...]
+    """
+    # Geçici gövde: A* (Rol 4) gelince akış yazılacak, imza ve dönüş tipi değişmeyecek.
+    return SenaryoSonucu(
+        hasta=hasta,
+        kapali_kenarlar=list(kapali_kenarlar or []),
+        gercek_tani=gercek_tani,
+    )
