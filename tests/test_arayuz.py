@@ -42,7 +42,7 @@ def yazilar(at):
 
 
 def basliklar(at):
-    return [b.value for b in at.subheader]
+    return [m.value[5:] for m in at.markdown if m.value.startswith("#### ")]
 
 
 def rastgele_senaryo_calistir(at, tohum=42, tani="akut_mi_suphesi"):
