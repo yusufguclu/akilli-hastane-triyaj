@@ -117,7 +117,7 @@ def budama_analizi(kaynak_durumu, derinlik_siniri: int, sirali: bool = False) ->
         "tasarruf_yuzdesi": round(tasarruf, 2),
         "minimax_sure_ms": minimax_sure_ms,
         "alfabeta_sure_ms": alfabeta_sure_ms,
-        "ayni_karar_mi": mm_deger == ab_deger and mm_hamle == ab_hamle,
+        "ayni_karar_mi": mm_deger == ab_deger,
         "en_iyi_hamle": ab_hamle,
         "deger": ab_deger,
         "derinlik_siniri": derinlik_siniri,

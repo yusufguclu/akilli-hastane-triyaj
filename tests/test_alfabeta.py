@@ -185,6 +185,34 @@ def test_sirali_hamleler_ayni_degeri_verir():
     assert sirali[1] == sirasiz[1]
 
 
+def esit_degerli_hamleler_kaynak_durumu():
+    acil = [
+        AcilVaka(1, 57.0, ["AMELIYATHANE", "CERRAHI_EKIP"]),
+        AcilVaka(2, 64.0, ["YBU_YATAGI"]),
+        AcilVaka(3, 71.0, ["AMELIYATHANE", "CERRAHI_EKIP"]),
+        AcilVaka(4, 78.0, ["YBU_YATAGI"]),
+    ]
+    planli = [
+        PlanliOperasyon("P1", 45.0, ["AMELIYATHANE", "CERRAHI_EKIP"]),
+        PlanliOperasyon("P2", 50.0, ["YBU_YATAGI"]),
+        PlanliOperasyon("P3", 55.0, ["AMELIYATHANE", "CERRAHI_EKIP"]),
+        PlanliOperasyon("P4", 60.0, ["YBU_YATAGI"]),
+    ]
+    return KaynakDurumu(3, 2, 2, acil, planli)
+
+
+def test_esit_degerli_farkli_hamle_ayni_karardir():
+    durum = baslangic_durumu(esit_degerli_hamleler_kaynak_durumu())
+    mm_hamle, mm_deger, mm_dugum = mm.en_iyi_hamle_minimax(durum, 4, statik_degerlendirme)
+    ab_hamle, ab_deger, ab_dugum, budanan = ab.en_iyi_hamle_alfabeta(durum, 4, statik_degerlendirme, sirali=True)
+    assert mm_hamle.id == 2
+    assert ab_hamle.id == 3
+    assert mm_deger == ab_deger == 48.0
+
+    sonuc = ab.budama_analizi(esit_degerli_hamleler_kaynak_durumu(), 4, sirali=True)
+    assert sonuc["ayni_karar_mi"] is True
+
+
 def test_budama_analizi():
     sonuc = ab.budama_analizi(buyuk_kaynak_durumu(), 5)
     assert sonuc["ayni_karar_mi"] is True
