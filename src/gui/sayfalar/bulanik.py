@@ -6,6 +6,7 @@ from src.fuzzy.bulaniklastirma import GIRIS_KUMELERI, CIKIS_KUMELERI
 from src.fuzzy.mamdani import KURALLAR
 from src.fuzzy.triyaj import triyaj_yap
 from src.gui.cizim import uyelik_grafigi, cikis_grafigi
+from src.gui.ortak import renkli_kutu
 
 
 def kaydirici(etiket, degisken, varsayilan, adim=1):
@@ -28,16 +29,6 @@ def hasta_olustur(ates, nabiz, spo2, sistolik, agri):
         tansiyon_diastolik=80, solunum_sayisi=16, spo2=spo2, gks=15, agri=agri,
     )
     return Hasta(id=0, yas=40, cinsiyet="K", giris_noktasi="ANA_GIRIS", vital=vital)
-
-
-def renkli_kutu(renk, aciliyet):
-    mesaj = f"Triyaj rengi: {renk} (aciliyet {aciliyet:.2f})"
-    if renk == "YESIL":
-        st.success(mesaj)
-    elif renk == "SARI":
-        st.warning(mesaj)
-    else:
-        st.error(mesaj)
 
 
 def uyelik_tablosu(uyelik_dereceleri):
