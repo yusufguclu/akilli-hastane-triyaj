@@ -4,6 +4,7 @@ import streamlit as st
 from src.core.graf import Graf
 from src.gui.cizim import harita_ciz, karsilastirma_cubuk_grafikleri
 from src.gui.kalici import deger_yaz, gecersizse_sifirla, kalici
+from src.gui.kiyaslama import SUTUNLAR, csv_metni, kiyaslama_oku
 from src.search.bilgisiz import bfs, dfs, ids, ucs
 
 try:
@@ -167,6 +168,45 @@ def adim_adim_goster(sonuclar):
         st.dataframe(adim_tablosu(adimlar), hide_index=True)
 
 
+def kullanilabilir_algoritmalar():
+    return [ad for ad in ALGORITMALAR if ad in BILGISIZ or bilgili_fonksiyon(ad) is not None]
+
+
+def rota_calistir(rota, ad, sezgisel):
+    graf = Graf()
+    for a, b in rota["kapali_kenarlar"]:
+        graf.kenar_kapat(a, b)
+    if ad in BILGISIZ:
+        return BILGISIZ[ad](graf, rota["baslangic"], rota["hedef"])
+    return bilgili_fonksiyon(ad)(graf, rota["baslangic"], rota["hedef"], sezgisel)
+
+
+def kiyaslama_satirlari(sezgisel):
+    satirlar = []
+    for rota in kiyaslama_oku()["rotalar"]:
+        for ad in kullanilabilir_algoritmalar():
+            sonuc = rota_calistir(rota, ad, sezgisel)
+            satirlar.append({
+                SUTUNLAR[0]: rota["ad"],
+                SUTUNLAR[1]: ad,
+                SUTUNLAR[2]: sonuc.maliyet if sonuc.bulundu else None,
+                SUTUNLAR[3]: sonuc.genisletilen_dugum_sayisi,
+                SUTUNLAR[4]: round(sonuc.sure_ms, 3),
+            })
+    return satirlar
+
+
+def kiyaslama_bolumu(sezgisel):
+    with st.expander("Kıyaslama setini çalıştır"):
+        if st.button("Kıyaslamayı çalıştır"):
+            st.session_state["kiyaslama_satirlari"] = kiyaslama_satirlari(sezgisel)
+        satirlar = st.session_state.get("kiyaslama_satirlari")
+        if satirlar:
+            st.dataframe(satirlar, hide_index=True)
+            st.download_button("CSV olarak indir", csv_metni(satirlar).encode("utf-8-sig"),
+                               file_name="kiyaslama.csv", mime="text/csv")
+
+
 st.title("Arama Laboratuvarı")
 
 st.session_state.setdefault("arama_no", 0)
@@ -203,3 +243,5 @@ if sonuclar:
     grafikleri_goster(sonuclar)
     haritayi_goster(sonuclar)
     adim_adim_goster(sonuclar)
+
+kiyaslama_bolumu(sezgisel)

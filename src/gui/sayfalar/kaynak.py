@@ -6,12 +6,11 @@ from src.adversarial.oyun import PAS
 from src.core.modeller import AcilVaka, KaynakDurumu, PlanliOperasyon
 from src.gui.cizim import dugum_cubuk_grafigi, tasarruf_cizgi_grafigi
 from src.gui.kalici import kalici
+from src.gui.kiyaslama import kiyaslama_oku
 from src.senaryo import hastane_durumu_uret
 
 YBU = "YBU_YATAGI"
 AMELIYAT = "AMELIYATHANE+CERRAHI_EKIP"
-ACILIYETLER = [57, 64, 71, 78]
-ONCELIKLER = [45, 50, 55, 60]
 
 
 def kaynak_metni(kaynak_listesi):
@@ -22,19 +21,14 @@ def kaynak_listesi_yap(metin):
     return metin.split("+")
 
 
-def gereken_kaynak(sira):
-    if sira % 2 == 1:
-        return ["AMELIYATHANE", "CERRAHI_EKIP"]
-    return ["YBU_YATAGI"]
-
-
 def buyuk_ornek():
-    acil_vakalar = []
-    planli_operasyonlar = []
-    for sira in range(1, 5):
-        acil_vakalar.append(AcilVaka(sira, float(ACILIYETLER[sira - 1]), gereken_kaynak(sira)))
-        planli_operasyonlar.append(PlanliOperasyon(f"P{sira}", float(ONCELIKLER[sira - 1]), gereken_kaynak(sira)))
-    return KaynakDurumu(3, 2, 2, acil_vakalar, planli_operasyonlar)
+    veri = kiyaslama_oku()["kaynak"]
+    acil_vakalar = [AcilVaka(v["id"], float(v["aciliyet"]), v["gereken_kaynak"])
+                    for v in veri["acil_vakalar"]]
+    planli_operasyonlar = [PlanliOperasyon(v["id"], float(v["oncelik"]), v["gereken_kaynak"])
+                           for v in veri["planli_operasyonlar"]]
+    return KaynakDurumu(veri["ybu"], veri["ameliyathane"], veri["cerrahi_ekip"],
+                        acil_vakalar, planli_operasyonlar)
 
 
 def hastane_durumunu_sec():
@@ -141,7 +135,7 @@ with t2:
 durum = KaynakDurumu(int(ybu), int(ameliyathane), int(ekip),
                      acil_vakalari_kur(acil_satirlar), planli_operasyonlari_kur(planli_satirlar))
 
-derinlik = kalici(st.slider, "kaynak_derinlik", 6, "Derinlik sınırı", 1, 10)
+derinlik = kalici(st.slider, "kaynak_derinlik", kiyaslama_oku()["kaynak"]["derinlik"], "Derinlik sınırı", 1, 10)
 sirali = kalici(st.checkbox, "kaynak_sirali", False, "Sıralı hamle (move ordering)")
 
 sirasiz_sonuc = budama_analizi(durum, derinlik, False)

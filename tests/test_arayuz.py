@@ -129,6 +129,16 @@ def test_arama_laboratuvari_calisir():
     assert len(at.dataframe) >= 1
 
 
+def test_kiyaslama_seti_hatasiz_calisir():
+    at = uygulama_ac()
+    sayfa_gec(at, ARAMA)
+    tikla(at, "Kıyaslamayı çalıştır")
+    assert not at.exception
+    satirlar = at.session_state["kiyaslama_satirlari"]
+    assert len({satir["Rota"] for satir in satirlar}) == 5
+    assert len(satirlar) >= 20
+
+
 def test_arama_sonucu_sayfa_degisince_korunur():
     at = uygulama_ac()
     sayfa_gec(at, ARAMA)
