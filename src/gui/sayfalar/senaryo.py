@@ -31,7 +31,7 @@ def rastgele_girdileri_al(kolonlar):
     c1, c2, c3 = kolonlar
     tani = kalici(c1.selectbox, "senaryo_tani", "rastgele", "Tanı", ["rastgele"] + list(TANI_PROFILLERI))
     tohum = kalici(c2.number_input, "senaryo_tohum", 42, "Tohum", min_value=0, step=1)
-    c3.button("🎲 Yeni tohum", on_click=yeni_tohum)
+    c3.button("🎲 Yeni tohum", on_click=yeni_tohum, use_container_width=True)
     return tani, int(tohum)
 
 
@@ -192,17 +192,15 @@ st.session_state.setdefault("senaryo_gercek_goster", False)
 kaynak = kalici(st.radio, "senaryo_kaynak", "Rastgele senaryo", "Hasta kaynağı",
                 ["Rastgele senaryo", "Formdan hasta"], horizontal=True)
 if kaynak == "Rastgele senaryo":
-    kolonlar = st.columns([3, 2, 1.5, 4, 2], vertical_alignment="bottom")
-    tani, tohum = rastgele_girdileri_al(kolonlar[:3])
-    kapali_kolonu, calistir_kolonu = kolonlar[3], kolonlar[4]
+    tani, tohum = rastgele_girdileri_al(st.columns([3, 2, 2], vertical_alignment="bottom"))
 else:
     form_hastasi = hasta_formu("senaryo")
-    kapali_kolonu, calistir_kolonu = st.columns([4, 2], vertical_alignment="bottom")
+kapali_kolonu, calistir_kolonu = st.columns([4, 2], vertical_alignment="bottom")
 
 kalici(kapali_kolonu.multiselect, "senaryo_kapali", [], "Kapalı kenarlar", KENAR_SECENEKLERI,
        format_func=kenar_metni, placeholder="Kapatılacak kenarları seç")
 
-if calistir_kolonu.button("Senaryoyu çalıştır", type="primary"):
+if calistir_kolonu.button("Senaryoyu çalıştır", type="primary", use_container_width=True):
     kapali = kapali_kenar_ciftleri()
     if kaynak == "Rastgele senaryo":
         sonuc = rastgele_calistir(tani, tohum, kapali)
