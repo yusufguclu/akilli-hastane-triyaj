@@ -1,9 +1,17 @@
 from dataclasses import fields
+from pathlib import Path
 
 import streamlit as st
 
+from src.core.modeller import DURUM_KESIN
+from src.fuzzy.triyaj import triyaj_yap
 from src.gui.hasta_formu import VITAL_BILGISI, hasta_formu
+from src.logic.aciklama import neden
+from src.logic.cikarim import tani_koy
+from src.logic.olgu_uretici import kural_tabanini_yukle
 from src.senaryo import TANI_PROFILLERI, senaryo_uret
+
+KURAL_DOSYASI = Path(__file__).resolve().parents[3] / "data" / "kurallar.json"
 
 
 def vital_metni(vital):
@@ -42,15 +50,109 @@ def senaryodan_hasta():
         st.session_state["tani_hasta"] = hasta
         st.session_state["tani_gizli_tetkikler"] = gizli_tetkikler
         st.session_state["tani_gercek_tani"] = gercek_tani
-    if "tani_hasta" in st.session_state:
-        ozet_goster(st.session_state["tani_hasta"])
+    hasta = st.session_state.get("tani_hasta")
+    if hasta is not None:
+        ozet_goster(hasta)
+    return hasta
+
+
+def cikarim_yap(hasta):
+    triyaj = triyaj_yap(hasta)
+    esikler, kurallar = kural_tabanini_yukle(KURAL_DOSYASI)
+    st.session_state["tani_triyaj"] = triyaj
+    st.session_state["tani_sonucu"] = tani_koy(hasta, triyaj, esikler, kurallar)
+
+
+def ozet_sonuc(triyaj, sonuc):
+    st.subheader("Özet")
+    st.write(f"**Ön tanılar:** {', '.join(sonuc.on_tanilar) or 'yok'}")
+    st.write(f"**Hedef ünite:** {sonuc.hedef_unite}")
+    st.write(f"**Gereken kaynak:** {', '.join(sonuc.gereken_kaynak) or 'yok'}")
+    st.write(f"**Bulanık renk → Son renk:** {triyaj.renk} → {sonuc.son_renk}")
+    if triyaj.renk != sonuc.son_renk:
+        st.caption("Kural tabanı rengi yükseltti.")
+    if sonuc.durum == DURUM_KESIN:
+        st.success(f"Durum: {sonuc.durum}")
+    else:
+        st.warning(f"Durum: {sonuc.durum}")
+
+
+def tetkik_tablosu(istenen_tetkikler):
+    st.subheader("İstenen tetkikler (geri zincirleme ile bulundu)")
+    if not istenen_tetkikler:
+        st.caption("İstenen tetkik yok.")
+        return
+    satirlar = [{"Tetkik": t.tetkik, "Ünite": t.unite, "Neden": t.neden} for t in istenen_tetkikler]
+    st.dataframe(satirlar, hide_index=True)
+
+
+def olgu_tablosu(adimlar):
+    st.subheader("Olgu üretimi (K0)")
+    satirlar = [{"Adım": a.adim, "Açıklama": a.metin} for a in adimlar if a.kural == "K0"]
+    st.dataframe(satirlar, hide_index=True)
+
+
+def catisma_metni(catisma_kumesi):
+    metin = ", ".join(catisma_kumesi)
+    if len(catisma_kumesi) > 1:
+        return f"⚠ {metin}"
+    return metin
+
+
+def kural_zinciri_tablosu(adimlar):
+    st.subheader("Kural zinciri")
+    satirlar = []
+    for adim in adimlar:
+        if adim.kural == "K0":
+            continue
+        satirlar.append({
+            "Adım": adim.adim,
+            "Kural": adim.kural,
+            "Kullanılan olgular": ", ".join(adim.kullanilan_olgular),
+            "Üretilen": ", ".join(adim.uretilen),
+            "Çatışma kümesi": catisma_metni(adim.catisma_kumesi),
+            "Açıklama": adim.metin,
+        })
+    st.dataframe(satirlar, hide_index=True)
+
+
+def neden_bolumu(sonuc):
+    st.subheader("Bu sonuca neden ulaşıldı?")
+    olgular = sonuc.turetilen_olgular
+    if not olgular:
+        st.caption("Türetilen olgu yok.")
+        return
+    varsayilan = 0
+    if sonuc.on_tanilar and sonuc.on_tanilar[0] in olgular:
+        varsayilan = olgular.index(sonuc.on_tanilar[0])
+    olgu = st.selectbox("Olgu", olgular, index=varsayilan)
+    for sira, metin in enumerate(neden(olgu, sonuc.aciklama), start=1):
+        st.write(f"{sira}. {metin}")
+
+
+def sonuclari_goster(triyaj, sonuc):
+    ozet_sonuc(triyaj, sonuc)
+    tetkik_tablosu(sonuc.istenen_tetkikler)
+    st.header("Açıklama (ileri zincirleme)")
+    olgu_tablosu(sonuc.aciklama)
+    kural_zinciri_tablosu(sonuc.aciklama)
+    neden_bolumu(sonuc)
 
 
 st.title("Tanı & Açıklama")
 
 kaynak = st.radio("Hasta kaynağı", ["Senaryodan hasta", "Formdan hasta"], horizontal=True)
 if kaynak == "Senaryodan hasta":
-    senaryodan_hasta()
+    hasta = senaryodan_hasta()
 else:
-    form_hastasi = hasta_formu("tani")
-    ozet_goster(form_hastasi)
+    hasta = hasta_formu("tani")
+    ozet_goster(hasta)
+
+if st.button("Çıkarım yap"):
+    if hasta is None:
+        st.warning("Önce bir hasta üret.")
+    else:
+        cikarim_yap(hasta)
+
+if "tani_sonucu" in st.session_state:
+    sonuclari_goster(st.session_state["tani_triyaj"], st.session_state["tani_sonucu"])
