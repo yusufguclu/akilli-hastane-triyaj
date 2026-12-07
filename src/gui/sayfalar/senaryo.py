@@ -27,8 +27,8 @@ def yeni_tohum():
     deger_yaz("senaryo_tohum", random.randint(0, 9999))
 
 
-def rastgele_girdileri_al():
-    c1, c2, c3 = st.columns([3, 2, 1], vertical_alignment="bottom")
+def rastgele_girdileri_al(kolonlar):
+    c1, c2, c3 = kolonlar
     tani = kalici(c1.selectbox, "senaryo_tani", "rastgele", "Tanı", ["rastgele"] + list(TANI_PROFILLERI))
     tohum = kalici(c2.number_input, "senaryo_tohum", 42, "Tohum", min_value=0, step=1)
     c3.button("🎲 Yeni tohum", on_click=yeni_tohum)
@@ -69,12 +69,16 @@ def bacak_yolu(bacak):
 
 def bacak_satiri(sira, bacak, kalin):
     maliyet = bacak.arama.maliyet if bacak.arama else 0
-    metin = f"{daire_numarasi(sira)} {bacak.nereden} → {bacak.nereye} · {bacak.amac} · {maliyet:g} sn"
+    aciklama = f"{bacak.amac} · {maliyet:g} sn"
     if bacak.bekleme_sn:
-        metin += f" (+ bekleme {bacak.bekleme_sn} sn)"
-    if kalin:
-        return f"- **{metin}**"
-    return f"- {metin}"
+        aciklama += f" (+ bekleme {bacak.bekleme_sn} sn)"
+    nokta = "🟢" if kalin else "🔵"
+    return f"- {nokta} **{daire_numarasi(sira)} {bacak.nereden} → {bacak.nereye}** · :gray[{aciklama}]"
+
+
+def tur_satiri(sira, tani):
+    on_tani = ", ".join(tani.on_tanilar) or "yok"
+    return f"🟣 **{sira}. çıkarım turu** · :gray[{tani.durum} · ön tanı: {on_tani}]"
 
 
 def bacak_secimi(adet):
@@ -122,20 +126,39 @@ def kaynak_kutusu(karar, doldurulan):
                      f"tasarruf: %{ist.tasarruf_yuzdesi}")
 
 
-def yolculuk_bolumu(sonuc, doldurulan):
+def zaman_cizelgesi(sonuc):
     st.header("Hasta yolculuğu")
     sira = bacak_secimi(len(sonuc.yolculuk))
     satirlar = [bacak_satiri(i, bacak, i == sira) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
     st.markdown("\n".join(satirlar))
+    for no, tani in enumerate(sonuc.tani_gecmisi, start=1):
+        st.markdown(tur_satiri(no, tani))
+    toplam_sure_goster(sonuc)
+    return sira
 
-    sol, sag = st.columns([3, 2])
-    with sol:
+
+def sag_taraf(sonuc, sira, doldurulan):
+    with st.container(border=True):
         st.subheader(baslik("Rota", "yolculuk", doldurulan))
         harita_goster(sonuc, sira)
-    with sag:
+    kartlar = st.columns(3)
+    with kartlar[0]:
         triyaj_kutusu(sonuc.triyaj, doldurulan)
+    with kartlar[1]:
         tani_kutusu(sonuc.tani_gecmisi, doldurulan)
+    with kartlar[2]:
         kaynak_kutusu(sonuc.kaynak_karari, doldurulan)
+
+
+def yolculuk_bolumu(sonuc, doldurulan):
+    sol, sag = st.columns([2, 5])
+    with sol:
+        with st.container(border=True):
+            st.subheader("Hasta")
+            ozet_goster(sonuc.hasta)
+        sira = zaman_cizelgesi(sonuc)
+    with sag:
+        sag_taraf(sonuc, sira, doldurulan)
 
 
 def toplam_sure_goster(sonuc):
@@ -169,14 +192,17 @@ st.session_state.setdefault("senaryo_gercek_goster", False)
 kaynak = kalici(st.radio, "senaryo_kaynak", "Rastgele senaryo", "Hasta kaynağı",
                 ["Rastgele senaryo", "Formdan hasta"], horizontal=True)
 if kaynak == "Rastgele senaryo":
-    tani, tohum = rastgele_girdileri_al()
+    kolonlar = st.columns([3, 2, 1.5, 4, 2], vertical_alignment="bottom")
+    tani, tohum = rastgele_girdileri_al(kolonlar[:3])
+    kapali_kolonu, calistir_kolonu = kolonlar[3], kolonlar[4]
 else:
     form_hastasi = hasta_formu("senaryo")
+    kapali_kolonu, calistir_kolonu = st.columns([4, 2], vertical_alignment="bottom")
 
-kalici(st.multiselect, "senaryo_kapali", [], "Kapalı kenarlar", KENAR_SECENEKLERI,
+kalici(kapali_kolonu.multiselect, "senaryo_kapali", [], "Kapalı kenarlar", KENAR_SECENEKLERI,
        format_func=kenar_metni, placeholder="Kapatılacak kenarları seç")
 
-if st.button("Senaryoyu çalıştır", type="primary"):
+if calistir_kolonu.button("Senaryoyu çalıştır", type="primary"):
     kapali = kapali_kenar_ciftleri()
     if kaynak == "Rastgele senaryo":
         sonuc = rastgele_calistir(tani, tohum, kapali)
@@ -192,9 +218,6 @@ if sonuc is not None:
     doldurulan = st.session_state["senaryo_doldurulan"]
     if doldurulan:
         st.warning(f"Pipeline henüz tamamlanmadı: {', '.join(doldurulan)} örnek veridir.")
-    st.subheader("Hasta")
-    ozet_goster(sonuc.hasta)
     yolculuk_bolumu(sonuc, doldurulan)
-    toplam_sure_goster(sonuc)
     if sonuc.gercek_tani is not None:
         gercek_tani_bolumu(sonuc, doldurulan)
