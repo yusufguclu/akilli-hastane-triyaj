@@ -1,0 +1,34 @@
+{
+  "rotalar": [
+    {"ad": "Ambulans rampası → Ameliyathane", "baslangic": "AMBULANS_RAMPASI", "hedef": "AMELIYATHANE", "kapali_kenarlar": []},
+    {"ad": "A asansörü arızalı", "baslangic": "AMBULANS_RAMPASI", "hedef": "AMELIYATHANE", "kapali_kenarlar": [["ASN_A_K1", "ASN_A_K2"]]},
+    {"ad": "Ana giriş → Laboratuvar", "baslangic": "ANA_GIRIS", "hedef": "LABORATUVAR", "kapali_kenarlar": []},
+    {"ad": "Helipad → YBÜ", "baslangic": "HELIPAD", "hedef": "YBU", "kapali_kenarlar": []},
+    {"ad": "Acil → Radyoloji", "baslangic": "ACIL", "hedef": "RADYOLOJI", "kapali_kenarlar": []}
+  ],
+  "hastalar": [
+    {"tani": "akut_mi_suphesi", "tohum": 42},
+    {"tani": "sepsis_suphesi", "tohum": 7},
+    {"tani": "inme_suphesi", "tohum": 11},
+    {"tani": "apandisit_suphesi", "tohum": 3},
+    {"tani": "ust_solunum_yolu_enfeksiyonu", "tohum": 5}
+  ],
+  "kaynak": {
+    "ybu": 3,
+    "ameliyathane": 2,
+    "cerrahi_ekip": 2,
+    "derinlik": 6,
+    "acil_vakalar": [
+      {"id": 1, "aciliyet": 57, "gereken_kaynak": ["AMELIYATHANE", "CERRAHI_EKIP"]},
+      {"id": 2, "aciliyet": 64, "gereken_kaynak": ["YBU_YATAGI"]},
+      {"id": 3, "aciliyet": 71, "gereken_kaynak": ["AMELIYATHANE", "CERRAHI_EKIP"]},
+      {"id": 4, "aciliyet": 78, "gereken_kaynak": ["YBU_YATAGI"]}
+    ],
+    "planli_operasyonlar": [
+      {"id": "P1", "oncelik": 45, "gereken_kaynak": ["AMELIYATHANE", "CERRAHI_EKIP"]},
+      {"id": "P2", "oncelik": 50, "gereken_kaynak": ["YBU_YATAGI"]},
+      {"id": "P3", "oncelik": 55, "gereken_kaynak": ["AMELIYATHANE", "CERRAHI_EKIP"]},
+      {"id": "P4", "oncelik": 60, "gereken_kaynak": ["YBU_YATAGI"]}
+    ]
+  }
+}
