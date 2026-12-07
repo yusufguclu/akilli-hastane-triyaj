@@ -1,12 +1,12 @@
 import copy
-from dataclasses import fields
 from pathlib import Path
 
 import streamlit as st
 
 from src.core.modeller import DURUM_KESIN, DURUM_TETKIK_GEREKLI
 from src.fuzzy.triyaj import triyaj_yap
-from src.gui.hasta_formu import VITAL_BILGISI, hasta_formu
+from src.gui.hasta_formu import hasta_formu
+from src.gui.hasta_ozeti import ozet_goster
 from src.logic.aciklama import neden
 from src.logic.cikarim import tani_koy
 from src.logic.olgu_uretici import kural_tabanini_yukle
@@ -14,32 +14,6 @@ from src.pipeline import MAX_TETKIK_TURU, siradaki_tetkikler, tani_dogru_mu, tet
 from src.senaryo import TANI_PROFILLERI, senaryo_uret
 
 KURAL_DOSYASI = Path(__file__).resolve().parents[3] / "data" / "kurallar.json"
-
-
-def vital_metni(vital):
-    parcalar = []
-    for ad, (etiket, birim, _) in VITAL_BILGISI.items():
-        parcalar.append(f"{etiket} {getattr(vital, ad)} {birim}")
-    return ", ".join(parcalar)
-
-
-def var_olanlar(nesne):
-    parcalar = []
-    for alan in fields(nesne):
-        deger = getattr(nesne, alan.name)
-        if deger is True:
-            parcalar.append(alan.name)
-        elif isinstance(deger, str) and deger != "yok":
-            parcalar.append(f"{alan.name}: {deger}")
-    return ", ".join(parcalar) or "yok"
-
-
-def ozet_goster(hasta):
-    st.write(f"**Hasta:** {hasta.yas} yaş, {hasta.cinsiyet}, giriş: {hasta.giris_noktasi}")
-    st.write(f"**Vital:** {vital_metni(hasta.vital)}")
-    st.write(f"**Belirtiler:** {var_olanlar(hasta.belirtiler)} "
-             f"(başlangıç: {hasta.belirtiler.belirti_baslangici_saat} saat önce)")
-    st.write(f"**Öykü:** {var_olanlar(hasta.oyku)}")
 
 
 def senaryodan_hasta():
