@@ -2,6 +2,8 @@
 
 import math
 
+from src.search.bilgisiz import ucs
+
 
 def robot_max_hiz(graf):
     en_yuksek = 0.0
@@ -61,3 +63,14 @@ def sld_sezgisel(graf, hedef):
         return yatay / hiz + kat_farki * kat_suresi
 
     return h
+
+
+def kabul_edilebilir_mi(graf, hedef, h):
+    for dugum_id in graf.dugumler:
+        gercek = ucs(graf, dugum_id, hedef)
+        if not gercek.bulundu:
+            continue
+        # Bolme isleminden gelen kucuk yuvarlama farki asim sayilmaz.
+        if h(dugum_id) > gercek.maliyet + 1e-9:
+            return False
+    return True

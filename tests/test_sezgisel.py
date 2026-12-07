@@ -1,10 +1,13 @@
 """Sezgisel fonksiyon testleri (hastane grafi uzerinde)."""
 
+import json
 import math
 
 from src.core.graf import Graf
+from src.core.modeller import UNITELER
 from src.search.sezgisel import (
     en_hizli_kat_gecisi,
+    kabul_edilebilir_mi,
     manhattan_sezgisel,
     robot_max_hiz,
     sld_sezgisel,
@@ -39,3 +42,40 @@ def test_kat_farki_elle_hesap():
     h_sld = sld_sezgisel(graf, "ANJIYO")("AMBULANS_RAMPASI")
     assert math.isclose(h_sld, 5 * 1.5 + 2 * 25)
     assert h_sld <= 88
+
+
+def test_hastane_grafinda_iki_sezgisel_de_kabul_edilebilir():
+    graf = Graf()
+    for hedef in UNITELER:
+        assert kabul_edilebilir_mi(graf, hedef, sld_sezgisel(graf, hedef))
+        assert kabul_edilebilir_mi(graf, hedef, manhattan_sezgisel(graf, hedef))
+
+
+def capraz_kenarli_graf(dosya_yolu):
+    # P-Q capraz kenari 14.1 m'yi 22 sn'de gider. Manhattan bu yolu 20 m sanar.
+    veri = {
+        "maliyet_birimi": "saniye",
+        "dugumler": [
+            {"id": "P", "kat": 0, "x": 0, "y": 0},
+            {"id": "R", "kat": 0, "x": 10, "y": 0},
+            {"id": "Q", "kat": 0, "x": 10, "y": 10},
+        ],
+        "kenarlar": [
+            {"a": "P", "b": "R", "maliyet": 15, "aktif": True},
+            {"a": "R", "b": "Q", "maliyet": 15, "aktif": True},
+            {"a": "P", "b": "Q", "maliyet": 22, "aktif": True},
+        ],
+    }
+    with open(dosya_yolu, "w", encoding="utf-8") as dosya:
+        json.dump(veri, dosya)
+    return Graf(dosya_yolu)
+
+
+def test_capraz_kenarda_manhattan_asar_sld_asmaz(tmp_path):
+    graf = capraz_kenarli_graf(tmp_path / "capraz.json")
+    h_man = manhattan_sezgisel(graf, "Q")
+    h_sld = sld_sezgisel(graf, "Q")
+    assert math.isclose(h_man("P"), 30)
+    assert h_sld("P") <= 22
+    assert kabul_edilebilir_mi(graf, "Q", h_man) is False
+    assert kabul_edilebilir_mi(graf, "Q", h_sld) is True
