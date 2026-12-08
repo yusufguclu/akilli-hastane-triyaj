@@ -9,6 +9,7 @@ from src.search.bilgisiz import bfs, dfs, ids, ucs
 
 try:
     from src.search import bilgili
+    from src.search.sezgisel import manhattan_sezgisel, sld_sezgisel
 except ImportError:
     bilgili = None
 
@@ -50,6 +51,16 @@ def bilgili_fonksiyon(algoritma):
     return getattr(bilgili, BILGILI_FONKSIYON_ADLARI[algoritma], None)
 
 
+def bilgili_calistir(ad, graf, baslangic, hedef, sezgisel):
+    if sezgisel == "SLD":
+        h = sld_sezgisel(graf, hedef)
+    else:
+        h = manhattan_sezgisel(graf, hedef)
+    sonuc = bilgili_fonksiyon(ad)(graf, baslangic, hedef, h)
+    sonuc.sezgisel = sezgisel
+    return sonuc
+
+
 def algoritma_secimi():
     secilenler = []
     kolonlar = st.columns(len(ALGORITMALAR))
@@ -74,7 +85,7 @@ def algoritma_calistir(ad, baslangic, hedef, sezgisel, kapali_siralar):
     graf = yeni_graf(kapali_siralar)
     if ad in BILGISIZ:
         return BILGISIZ[ad](graf, baslangic, hedef)
-    return bilgili_fonksiyon(ad)(graf, baslangic, hedef, sezgisel)
+    return bilgili_calistir(ad, graf, baslangic, hedef, sezgisel)
 
 
 def tablo_satirlari(sonuclar):
@@ -178,7 +189,7 @@ def rota_calistir(rota, ad, sezgisel):
         graf.kenar_kapat(a, b)
     if ad in BILGISIZ:
         return BILGISIZ[ad](graf, rota["baslangic"], rota["hedef"])
-    return bilgili_fonksiyon(ad)(graf, rota["baslangic"], rota["hedef"], sezgisel)
+    return bilgili_calistir(ad, graf, rota["baslangic"], rota["hedef"], sezgisel)
 
 
 def kiyaslama_satirlari(sezgisel):
