@@ -117,6 +117,7 @@ def karsilastirma_cubuk_grafikleri(algoritmalar, maliyetler, dugum_sayilari):
 
 
 KAT_ARALIGI = 25
+EGIM = 0.6
 KENAR_STILLERI = {
     "koridor": {"color": "gray", "linewidth": 1},
     "asansor": {"color": "tab:blue", "linestyle": "--", "linewidth": 1.5},
@@ -126,16 +127,16 @@ KENAR_STILLERI = {
 
 
 def harita_noktasi(dugum):
-    return dugum["x"], dugum["y"] + dugum["kat"] * KAT_ARALIGI
+    return dugum["x"] + dugum["y"] * EGIM, dugum["y"] + dugum["kat"] * KAT_ARALIGI
 
 
 def kenari_ciz(ax, graf, kenar, kapali_mi):
     x1, y1 = harita_noktasi(graf.dugum(kenar["a"]))
     x2, y2 = harita_noktasi(graf.dugum(kenar["b"]))
     if kapali_mi:
-        ax.plot([x1, x2], [y1, y2], color="red", linestyle="--", linewidth=3.5, zorder=3)
-        ax.text((x1 + x2) / 2, (y1 + y2) / 2, "✕", color="red", fontsize=14,
-                ha="center", va="center", zorder=6)
+        ax.plot([x1, x2], [y1, y2], color="red", linestyle="--", linewidth=3.5, zorder=9)
+        ax.plot((x1 + x2) / 2, (y1 + y2) / 2, "X", color="red", markersize=16,
+                markeredgecolor="white", zorder=10)
     else:
         stil = dict(KENAR_STILLERI[kenar["tur"]])
         if kenar["tur"] == "koridor":
@@ -147,8 +148,8 @@ def dugumu_ciz(ax, dugum_id, dugum):
     renk = tema_renkleri()
     x, y = harita_noktasi(dugum)
     if dugum["tur"] in ("unite", "giris"):
-        ax.plot(x, y, "o", color=renk["vurgu"], markersize=9, zorder=4)
-        ax.text(x, y + 1.8, dugum_id, fontsize=7, ha="center", color=renk["yazi"], zorder=5)
+        ax.plot(x, y, "o", color=renk["vurgu"], markersize=11, zorder=4)
+        ax.text(x, y + 2.2, dugum_id, fontsize=12, ha="center", color=renk["yazi"], zorder=9)
     else:
         ax.plot(x, y, "o", color=renk["cizgi"], markersize=4, zorder=4)
 
@@ -184,10 +185,10 @@ def harita_ciz(graf, yol, kapali_kenarlar, onceki_yollar=None):
 
     katlar = sorted({dugum["kat"] for dugum in graf.dugumler.values()})
     for kat in katlar:
-        ax.text(-5, kat * KAT_ARALIGI + 7.5, f"Kat {kat}", fontsize=11, ha="right", va="center",
+        ax.text(-5, kat * KAT_ARALIGI + 7.5, f"Kat {kat}", fontsize=16, ha="right", va="center",
                 color=tema_renkleri()["yazi"])
 
-    ax.set_xlim(-14, 78)
+    ax.set_xlim(-14, 86)
     ax.axis("off")
     fig.tight_layout()
     return fig
