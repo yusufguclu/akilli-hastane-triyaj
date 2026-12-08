@@ -60,6 +60,9 @@ ORNEKLER = {
 
 
 def eksikleri_doldur(sonuc):
+    # Gerçek pipeline triyajı her zaman doldurur; o zaman boş alan gerçekten boştur (ör. kaynak gerekmedi).
+    if sonuc.triyaj is not None:
+        return []
     doldurulan = []
     for alan, uretici in ORNEKLER.items():
         if not getattr(sonuc, alan):

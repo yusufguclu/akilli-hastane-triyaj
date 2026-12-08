@@ -5,10 +5,10 @@ from src.core.modeller import (
     YolculukBacagi,
 )
 from src.pipeline import (
-    hasta_yolculugu, kaynak_durumu_olustur, oyun_aciliyeti, siradaki_tetkikler, tani_dogru_mu,
-    tetkikleri_ac, toplam_sure_hesapla,
+    DERINLIK_SINIRI, MAX_TETKIK_TURU, hasta_yolculugu, kaynak_durumu_olustur, oyun_aciliyeti,
+    siradaki_tetkikler, son_hedef, tani_dogru_mu, tetkikleri_ac, toplam_sure_hesapla,
 )
-from src.senaryo import KAYNAK_IHTIYACLARI, hastane_durumu_uret, senaryo_uret
+from src.senaryo import KAYNAK_IHTIYACLARI, TANI_PROFILLERI, hastane_durumu_uret, senaryo_uret
 
 
 def tetkik_isteyen_tani(*tetkikler):
@@ -99,18 +99,92 @@ def test_tani_dogru_mu():
     assert tani_dogru_mu(gecmis, None) is None
 
 
+def yolculuk(tani, tohum=0, kapali_kenarlar=None):
+    hasta, gizli, gercek = senaryo_uret(tohum, tani)
+    return hasta_yolculugu(hasta, gizli, gercek, hastane_durumu_uret(tohum), kapali_kenarlar)
+
+
 def test_hasta_yolculugu_senaryo_sonucu_dondurur():
     hasta, gizli, gercek = senaryo_uret(tohum=7)
     sonuc = hasta_yolculugu(hasta, gizli, gercek, hastane_durumu_uret(tohum=7),
-                            kapali_kenarlar=[("A", "B")])
+                            kapali_kenarlar=[("ASN_A_K1", "ASN_A_K2")])
     assert isinstance(sonuc, SenaryoSonucu)
     assert sonuc.hasta is hasta
     assert sonuc.gercek_tani == gercek
-    assert sonuc.kapali_kenarlar == [("A", "B")]
+    assert sonuc.kapali_kenarlar == [("ASN_A_K1", "ASN_A_K2")]
 
 
-def test_hasta_yolculugu_yalnizca_hasta_ile_cagrilabilir():
-    hasta, _, _ = senaryo_uret(tohum=7)
+def test_yolculuk_giristen_acile_baslar_ve_hedefte_biter():
+    sonuc = yolculuk("akut_mi_suphesi")
+    ilk, son = sonuc.yolculuk[0], sonuc.yolculuk[-1]
+    assert ilk.nereden == sonuc.hasta.giris_noktasi and ilk.nereye == "ACIL"
+    assert son.nereye == sonuc.tani_gecmisi[-1].hedef_unite == "ANJIYO"
+    for bacak in sonuc.yolculuk:
+        assert bacak.arama.algoritma == "ASTAR" and bacak.arama.sezgisel == "SLD"
+        assert bacak.arama.yol[0] == bacak.nereden and bacak.arama.yol[-1] == bacak.nereye
+
+
+def test_tetkik_turu_gizli_sonucu_acar_ve_yeniden_cikarim_yapar():
+    sonuc = yolculuk("akut_mi_suphesi")
+    assert [t.durum for t in sonuc.tani_gecmisi] == ["TETKIK_GEREKLI", "KESIN"]
+    tetkik_bacagi = sonuc.yolculuk[1]
+    assert tetkik_bacagi.nereye == "LABORATUVAR"
+    assert tetkik_bacagi.bekleme_sn > 0
+    assert sonuc.hasta.tetkikler.troponin is not None
+
+
+def test_hayati_tehditte_tetkik_beklenmez():
+    sonuc = yolculuk("hemorajik_sok_suphesi")
+    assert len(sonuc.tani_gecmisi) == 1
+    assert [b.nereye for b in sonuc.yolculuk] == ["ACIL", "AMELIYATHANE"]
+
+
+def test_formdan_gelen_hasta_tetkige_gonderilmez():
+    hasta, _, _ = senaryo_uret(0, "akut_mi_suphesi")
     sonuc = hasta_yolculugu(hasta)
-    assert sonuc.gercek_tani is None
-    assert sonuc.kapali_kenarlar == []
+    assert len(sonuc.tani_gecmisi) == 1
+    assert sonuc.tani_dogru_mu is None
+    assert [b.bekleme_sn for b in sonuc.yolculuk] == [0, 0]
+
+
+def test_kaynak_gerekiyorsa_oyun_oynanir():
+    sonuc = yolculuk("sepsis_suphesi")
+    karar = sonuc.kaynak_karari
+    assert karar.istatistik.derinlik_siniri == DERINLIK_SINIRI
+    assert karar.istatistik.alfabeta_dugum_sayisi <= karar.istatistik.minimax_dugum_sayisi
+    assert karar.atamalar[sonuc.hasta.id] == ["YBU_YATAGI"]
+
+
+def test_kaynak_gerekmiyorsa_oyun_oynanmaz():
+    assert yolculuk("basit_enfeksiyon").kaynak_karari is None
+
+
+def test_tani_yoksa_yesil_poliklinige_digerleri_acile():
+    assert son_hedef(TaniSonucu(durum="KESIN", son_renk="YESIL")) == "POLIKLINIK"
+    assert son_hedef(TaniSonucu(durum="KESIN", son_renk="SARI")) == "ACIL"
+    assert son_hedef(TaniSonucu(durum="KESIN", son_renk="KIRMIZI")) == "ACIL"
+    assert son_hedef(TaniSonucu(durum="KESIN", hedef_unite="YBU", son_renk="YESIL")) == "YBU"
+
+
+def test_kapali_kenar_rotada_kullanilmaz():
+    son = yolculuk("akut_mi_suphesi").yolculuk[-1].arama.yol
+    a, b = son[1], son[2]
+    yeni = yolculuk("akut_mi_suphesi", kapali_kenarlar=[(a, b)]).yolculuk[-1].arama
+    assert yeni.bulundu
+    kenarlar = set(zip(yeni.yol, yeni.yol[1:]))
+    assert (a, b) not in kenarlar and (b, a) not in kenarlar
+
+
+def test_toplam_sure_yol_ve_beklemelerin_toplami():
+    sonuc = yolculuk("akut_mi_suphesi")
+    beklenen = sum(b.arama.maliyet + b.bekleme_sn for b in sonuc.yolculuk)
+    assert sonuc.toplam_sure_sn == round(beklenen)
+
+
+def test_tum_tanilarda_yolculuk_tamamlanir():
+    for tani in TANI_PROFILLERI:
+        for tohum in range(3):
+            sonuc = yolculuk(tani, tohum)
+            assert 1 <= len(sonuc.tani_gecmisi) <= MAX_TETKIK_TURU + 1
+            assert sonuc.triyaj is not None
+            assert sonuc.tani_dogru_mu is not None

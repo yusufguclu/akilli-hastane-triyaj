@@ -1,6 +1,6 @@
 # Veri Sözleşmeleri (Modüller Arası Arayüzler)
 
-> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.5**. Değişiklik önerisi Rol 1'e gelir.
+> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.6**. Değişiklik önerisi Rol 1'e gelir.
 > Yapay zeka asistanlarına: Bu dosya projedeki tüm modüllerin birbirleriyle konuştuğu tek resmi tanımdır.
 > Burada olmayan bir alanı kendi başına ekleme; gerekirse öğrenciye "Rol 1'e önerin" de.
 >
@@ -312,6 +312,8 @@ ancak hasta ilgili üniteye gidince öğrenir. Sonunda sistemin tanısı gerçek
 
 ## Değişiklik geçmişi
 
+- v0.6 (2026-12-08): `hasta_yolculugu` tamamlandı (A* + SLD). Tanı yoksa YESIL → `POLIKLINIK`, diğerleri `ACIL`.
+  `KaynakKarari.atamalar` oyunun sonuna kadarki tüm atamalar; `kaynak_karari = None` kaynak gerekmedi demektir.
 - v0.5 (2026-12-07): Pipeline giriş noktası adlandırıldı: `hasta_yolculugu(...) -> SenaryoSonucu` (Bölüm 7).
   Şimdilik geçici gövde; A* (Rol 4) gelince akış doldurulacak, imza değişmeyecek.
 - v0.4 (2026-12-03): `YolculukBacagi.aramalar` → `arama` (hasta yalnızca A* ile taşınır; 6 algoritmanın karşılaştırması GUI'de),

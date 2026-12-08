@@ -47,7 +47,11 @@ konum = hasta.giris_noktasi
 ```
 
 Giriş noktası: `hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None, hastane=None, kapali_kenarlar=None) -> SenaryoSonucu`.
-İmza sabit (GUI buna göre yazılıyor); gövde şimdilik geçici, A* (Rol 4) gelince yukarıdaki akış yazılacak.
+Yukarıdaki akışı uygular. Rotalar A* + SLD. Kararlar:
+- Gizli tetkik yoksa (GUI formu) tetkik turuna çıkılmaz; sonuç açılamayacağı için yeni bilgi gelmez.
+- Tanı bulunamazsa son renk YESIL ise `POLIKLINIK`, SARI/KIRMIZI ise `ACIL`'de gözlem (`son_hedef`).
+- Kaynak oyunu iki taraf da en iyi hamleyi oynayarak sonuna kadar oynatılır (`oyunu_oyna`); `atamalar` tüm atamalardır.
+  Hasta kaynak alamasa da hedef üniteye götürülür, karar yalnızca raporlanır.
 
 **Yazılmış yardımcılar** (`src/pipeline.py`, testleri `tests/test_pipeline.py`):
 

@@ -56,7 +56,7 @@ def test_rastgele_senaryo_calisir():
     rastgele_senaryo_calistir(at)
     assert not at.exception
     assert any("73 yaş" in yazi for yazi in yazilar(at))
-    assert any("Pipeline henüz tamamlanmadı" in w.value for w in at.warning)
+    assert not any("Pipeline henüz tamamlanmadı" in w.value for w in at.warning)
 
 
 def test_senaryo_sonucu_sayfa_degisince_korunur():
@@ -70,7 +70,7 @@ def test_senaryo_sonucu_sayfa_degisince_korunur():
 
     assert not at.exception
     assert any("**Hasta:**" in yazi for yazi in yazilar(at))
-    assert "Rota (örnek)" in basliklar(at)
+    assert "Rota" in basliklar(at)
     assert at.number_input(key="_senaryo_tohum").value == 7
     assert at.selectbox(key="_senaryo_tani").value == "akut_mi_suphesi"
     assert at.multiselect(key="_senaryo_kapali").value == [40]
@@ -189,13 +189,21 @@ def test_form_degerleri_sayfa_degisince_korunur():
     assert at.number_input(key="_senaryo_yas").value == 55
 
 
-def test_ornek_etiketleri_gorunur():
+def test_gercek_pipeline_ornek_veri_kullanmaz():
     at = uygulama_ac()
     rastgele_senaryo_calistir(at)
-    for baslik in ("Rota (örnek)", "Triyaj (örnek)", "Tanı (örnek)", "Kaynak kararı (örnek)"):
+    for baslik in ("Rota", "Triyaj", "Tanı", "Kaynak kararı"):
         assert baslik in basliklar(at)
     tikla(at, "Gerçek tanıyı göster")
-    assert any("karşılaştırma anlamlı değil" in c.value for c in at.caption)
+    assert not any("karşılaştırma anlamlı değil" in c.value for c in at.caption)
+
+
+def test_kaynak_gerekmeyen_hastada_ornek_karar_gosterilmez():
+    at = uygulama_ac()
+    rastgele_senaryo_calistir(at, tani="basit_enfeksiyon")
+    assert not at.exception
+    assert "Kaynak kararı" in basliklar(at)
+    assert any("Kaynak gerekmedi." in yazi for yazi in yazilar(at))
 
 
 def test_gercek_veri_gelince_ornek_etiketleri_kalkar(monkeypatch):
