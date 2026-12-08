@@ -18,15 +18,15 @@ algoritmalarıyla bulan uçtan uca bir yapay zeka sistemi.
 
 | No | Rol | Ad Soyad | Öğrenci No |
 |---|---|---|---|
-| 1 | Proje Koordinatörü & Sistem Mimarı | | |
-| 2 | Ajan & Durum Uzayı Modelleme Uzmanı | | |
-| 3 | Bilgisiz Arama Algoritmaları Sorumlusu | | |
-| 4 | Bilgili Arama Algoritmaları Sorumlusu | | |
-| 5 | Rekabetçi Arama & Minimax Sorumlusu | | |
-| 6 | α-β Budama & Analiz Sorumlusu | | |
-| 7 | Mantıksal Bilgi Tabanı Mühendisi | | |
-| 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu | | |
-| 9 | Bulanık Denetim & Matematiksel Modelleme | | |
+| 1 | Proje Koordinatörü & Sistem Mimarı |Muhammed Yusuf Güclü |B241200058 |
+| 2 | Ajan & Durum Uzayı Modelleme Uzmanı |Nurefşan Aydın |b241200014|
+| 3 | Bilgisiz Arama Algoritmaları Sorumlusu |Enis Kinay |B241200028|
+| 4 | Bilgili Arama Algoritmaları Sorumlusu |Canan Bayrakdar | b241200070|
+| 5 | Rekabetçi Arama & Minimax Sorumlusu |Natnael Nıgussu Tılahun|b231200574 |
+| 6 | α-β Budama & Analiz Sorumlusu |İsmail Alpak|b241200062|
+| 7 | Mantıksal Bilgi Tabanı Mühendisi |Hasan Basri Alkan|B231200011|
+| 8 | Çıkarım Motoru & Açıklama Modülü Sorumlusu |Alperen | B241200050|
+| 9 | Bulanık Denetim & Matematiksel Modelleme |Faik Çelik |B241200054 |
 | 10 | Arayüz (GUI) & Entegrasyon / Test Sorumlusu | Elif Nisa Tosun | B241200044 |
 
 ## Kurulum (Windows, PowerShell)
