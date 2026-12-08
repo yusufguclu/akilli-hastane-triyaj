@@ -198,6 +198,22 @@ def test_gercek_pipeline_ornek_veri_kullanmaz():
     assert not any("karşılaştırma anlamlı değil" in c.value for c in at.caption)
 
 
+def test_kaynak_alan_hasta_okunur_gosterilir():
+    at = uygulama_ac()
+    rastgele_senaryo_calistir(at, tohum=0, tani="sepsis_suphesi")
+    assert not at.exception
+    assert any(b.value.startswith("Bu hasta kaynak aldı: YBU_YATAGI") for b in at.success)
+    assert any("**Oyun sonundaki atamalar:** Bu hasta: YBU_YATAGI" in yazi for yazi in yazilar(at))
+    assert not any("AcilVaka(" in yazi for yazi in yazilar(at))
+
+
+def test_kaynak_alamayan_hasta_icin_uyari_gosterilir():
+    at = uygulama_ac()
+    rastgele_senaryo_calistir(at, tohum=0, tani="hemorajik_sok_suphesi")
+    assert any("kaynak alamadı" in u.value for u in at.warning)
+    assert any("**İlk hamle:** Acil vaka 1 (aciliyet 88" in yazi for yazi in yazilar(at))
+
+
 def test_kaynak_gerekmeyen_hastada_ornek_karar_gosterilmez():
     at = uygulama_ac()
     rastgele_senaryo_calistir(at, tani="basit_enfeksiyon")

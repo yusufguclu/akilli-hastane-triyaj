@@ -3,6 +3,7 @@ import random
 import matplotlib.pyplot as plt
 import streamlit as st
 
+from src.adversarial.oyun import PAS
 from src.core.graf import Graf
 from src.gui.cizim import harita_ciz
 from src.gui.hasta_formu import hasta_formu
@@ -128,13 +129,40 @@ def tani_kutusu(tani_gecmisi, doldurulan):
         st.caption("Ayrıntılı açıklama için Tanı & Açıklama sayfası")
 
 
-def kaynak_kutusu(karar, doldurulan):
+def vaka_adi(vaka_id, hasta_id):
+    if vaka_id == hasta_id:
+        return "Bu hasta"
+    if isinstance(vaka_id, str):
+        return f"Planlı operasyon {vaka_id}"
+    return f"Acil vaka {vaka_id}"
+
+
+def hamle_yazisi(hamle, hasta_id):
+    if hamle is None:
+        return "Hamle yok (oyun başlangıçta bitmiş)"
+    if hamle == PAS:
+        return "PAS"
+    if isinstance(hamle, str):
+        return hamle
+    return f"{vaka_adi(hamle.id, hasta_id)} (aciliyet {hamle.aciliyet:g}, {' + '.join(hamle.gereken_kaynak)})"
+
+
+def kaynak_kutusu(karar, hasta_id, doldurulan):
     with st.container(border=True):
         st.markdown("#### " + baslik("Kaynak kararı", "kaynak_karari", doldurulan))
         if karar is None:
             st.write("Kaynak gerekmedi.")
             return
-        st.write(f"**En iyi hamle:** {karar.en_iyi_hamle}")
+        if "kaynak_karari" not in doldurulan:
+            if hasta_id in karar.atamalar:
+                st.success("Bu hasta kaynak aldı: " + " + ".join(karar.atamalar[hasta_id]))
+            else:
+                st.warning("Bu hasta kaynak alamadı; yine de hedef üniteye gönderildi.")
+        st.write(f"**İlk hamle:** {hamle_yazisi(karar.en_iyi_hamle, hasta_id)}")
+        if karar.atamalar:
+            atamalar = " · ".join(f"{vaka_adi(vaka_id, hasta_id)}: {' + '.join(kaynaklar)}"
+                                  for vaka_id, kaynaklar in karar.atamalar.items())
+            st.write(f"**Oyun sonundaki atamalar:** {atamalar}")
         ist = karar.istatistik
         if ist is not None:
             st.write(f"Minimax düğüm: {ist.minimax_dugum_sayisi} · α-β düğüm: {ist.alfabeta_dugum_sayisi} · "
@@ -156,7 +184,7 @@ def zaman_cizelgesi(sonuc, doldurulan):
 def sag_taraf(sonuc, doldurulan):
     triyaj_kutusu(sonuc.triyaj, doldurulan, sonuc.tani_gecmisi[-1].son_renk)
     tani_kutusu(sonuc.tani_gecmisi, doldurulan)
-    kaynak_kutusu(sonuc.kaynak_karari, doldurulan)
+    kaynak_kutusu(sonuc.kaynak_karari, sonuc.hasta.id, doldurulan)
 
 
 def yolculuk_bolumu(sonuc, doldurulan):
