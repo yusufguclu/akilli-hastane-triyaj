@@ -6,7 +6,7 @@ from src.core.modeller import (
 )
 from src.pipeline import (
     DERINLIK_SINIRI, MAX_TETKIK_TURU, hasta_yolculugu, kaynak_durumu_olustur, oyun_aciliyeti,
-    siradaki_tetkikler, son_hedef, tani_dogru_mu, tetkikleri_ac, toplam_sure_hesapla,
+    siradaki_tetkikler, son_hedef, tani_dogru_mu, tetkikleri_ac, toplam_sure_hesapla, triyaj_yeri,
 )
 from src.senaryo import KAYNAK_IHTIYACLARI, TANI_PROFILLERI, hastane_durumu_uret, senaryo_uret
 
@@ -122,6 +122,28 @@ def test_yolculuk_giristen_acile_baslar_ve_hedefte_biter():
     for bacak in sonuc.yolculuk:
         assert bacak.arama.algoritma == "ASTAR" and bacak.arama.sezgisel == "SLD"
         assert bacak.arama.yol[0] == bacak.nereden and bacak.arama.yol[-1] == bacak.nereye
+
+
+def test_triyaj_yeri_girise_gore_secilir():
+    assert triyaj_yeri("ANA_GIRIS") == "ANA_GIRIS"
+    assert triyaj_yeri("AMBULANS_RAMPASI") == "ACIL"
+    assert triyaj_yeri("HELIPAD") == "ACIL"
+
+
+def test_ana_giriste_yesil_hasta_acile_ugramadan_poliklinige_gider():
+    sonuc = yolculuk("ust_solunum_yolu_enfeksiyonu")
+    assert sonuc.hasta.giris_noktasi == "ANA_GIRIS"
+    assert [(b.nereden, b.nereye) for b in sonuc.yolculuk] == [("ANA_GIRIS", "ANA_GIRIS"),
+                                                                ("ANA_GIRIS", "POLIKLINIK")]
+    assert sonuc.yolculuk[0].arama.maliyet == 0
+    assert all("ACIL" not in b.arama.yol for b in sonuc.yolculuk)
+
+
+def test_ana_giriste_sari_hasta_acile_sevk_edilir():
+    sonuc = yolculuk("apandisit_suphesi")
+    assert sonuc.tani_gecmisi[0].son_renk == "SARI"
+    assert [b.nereye for b in sonuc.yolculuk] == ["ANA_GIRIS", "ACIL", "LABORATUVAR", "AMELIYATHANE"]
+    assert sonuc.yolculuk[1].amac == "acil servise sevk"
 
 
 def test_tetkik_turu_gizli_sonucu_acar_ve_yeniden_cikarim_yapar():

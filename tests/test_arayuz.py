@@ -333,3 +333,38 @@ def test_bulanik_kaydiricilari_sayfa_degisince_korunur():
     assert not at.exception
     assert [k.value for k in at.slider] == degerler
     assert [m.value for m in at.metric] == aciliyet
+
+
+def test_renk_secimi_tani_listesini_suzer():
+    at = uygulama_ac()
+    at.selectbox(key="_senaryo_renk").set_value("YESIL")
+    at.run()
+    assert not at.exception
+    assert at.selectbox(key="_senaryo_tani").options == ["rastgele", "ust_solunum_yolu_enfeksiyonu",
+                                                          "basit_enfeksiyon"]
+
+
+def test_renk_ile_rastgele_tani_o_renkten_secilir():
+    at = uygulama_ac()
+    at.selectbox(key="_senaryo_renk").set_value("SARI")
+    at.run()
+    for tohum in (1, 2, 3):
+        rastgele_senaryo_calistir(at, tohum=tohum, tani="rastgele")
+        assert not at.exception
+        assert at.session_state["senaryo_sonuc"].tani_gecmisi[-1].son_renk == "SARI"
+
+
+def test_harita_varsayilan_olarak_tum_yolculugu_gosterir():
+    at = uygulama_ac()
+    rastgele_senaryo_calistir(at, tohum=0, tani="akut_mi_suphesi")
+    assert at.slider[0].value == 3
+    satirlar = [y for y in yazilar(at) if y.startswith("- ")]
+    assert len(satirlar[0].split("\n")) == 3
+
+
+def test_ayni_unitede_kalinan_bacak_belirtilir():
+    at = uygulama_ac()
+    rastgele_senaryo_calistir(at, tohum=0, tani="diyabetik_ketoasidoz_suphesi")
+    satirlar = [y for y in yazilar(at) if y.startswith("- ")]
+    assert "**① ANA_GIRIS** · :gray[triyaj ve ilk çıkarım · aynı ünitede, yürüme yok" in satirlar[0]
+    assert "**③ ACIL** · :gray[kan_sekeri tetkiki · aynı ünitede, yürüme yok" in satirlar[0]

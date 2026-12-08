@@ -131,10 +131,17 @@ hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None, hastane=None, kap
 
 ```mermaid
 flowchart TD
-    G[Hasta giriş noktasında] -->|M2: A* rota| A[ACIL]
+    G{Giriş noktası} -->|ambulans rampası / helipad<br/>M2: A* rota| A[ACIL]
+    G -->|ana giriş| D[Ana giriş triyaj masası]
     A --> T[M5: triyaj_yap → aciliyet, renk]
-    T --> C[M4: tani_koy → ön tanı, durum]
-    C --> Q{durum = TETKIK_GEREKLI<br/>ve tur < 2?}
+    D --> T
+    T --> C0[M4: tani_koy → ön tanı, durum]
+    C0 --> Y{Ana girişte ve<br/>son renk YEŞİL değil?}
+    Y -->|evet| SV[M2: acil servise sevk]
+    Y -->|hayır| Q
+    SV --> Q
+    C[M4: yeniden çıkarım] --> Q
+    Q{durum = TETKIK_GEREKLI<br/>ve tur < 2?}
     Q -->|evet| R[M2: tetkik ünitesine rota<br/>tetkik sonuçları açılır<br/>bekleme süresi eklenir]
     R --> C
     Q -->|hayır| K{gereken kaynak var mı?}
@@ -146,11 +153,13 @@ flowchart TD
 
 Akışın adımları ve verilen tasarım kararları:
 
-1. **Girişten ACIL'e rota.** Hasta giriş noktasından (ana giriş, ambulans rampası ya da helipad) A* ile acil servise
-   götürülür.
+1. **Muayene yeri.** Ambulans rampası ya da helipaddan gelen hasta A* ile doğrudan acil servise götürülür ve orada
+   muayene edilir. Yürüyerek gelen hasta ise ana girişteki **triyaj masasında** muayene edilir; bu adımda yürüme yoktur.
 2. **Triyaj (M5).** Beş vital bulgudan 0–100 arası aciliyet ve YEŞİL/SARI/KIRMIZI renk hesaplanır.
 3. **Çıkarım (M4).** Olgular üretilir, ileri zincirleme ile ön tanı ve karar çıkarılır. Sonuç `KESIN` ya da
-   `TETKIK_GEREKLI` olur.
+   `TETKIK_GEREKLI` olur. Ana girişte muayene edilen hastanın son rengi YEŞİL değilse (SARI ya da KIRMIZI) hasta
+   **acil servise sevk edilir** ve yolculuk oradan devam eder. YEŞİL hasta acile hiç uğramaz; doğrudan polikliniğe
+   gider (gerçek bir hastanedeki danışma/triyaj masası gibi).
 4. **Tetkik döngüsü.** Durum `TETKIK_GEREKLI` ise istenen ilk tetkiğin ünitesine (LABORATUVAR, RADYOLOJI ya da ACIL)
    gidilir. **O ünitedeki tüm eksik tetkikler aynı turda yapılır**; bekleme süresi en uzun tetkik kadardır (aynı anda
    yapıldıkları varsayılır). Gizli tetkik sonuçları hastaya yazılır ve çıkarım yeniden çalıştırılır. Tur sayısı
@@ -265,8 +274,8 @@ Hastane yerleşkesi `data/hastane.json` dosyasında yönsüz ağırlıklı bir g
 
 | Ünite / giriş | Blok | Kat |
 |---|---|---|
-| ACIL, ANA_GIRIS, AMBULANS_RAMPASI | A | 0 |
-| POLIKLINIK, ECZANE | B | 0 |
+| ACIL, AMBULANS_RAMPASI | A | 0 |
+| POLIKLINIK, ECZANE, ANA_GIRIS | B | 0 |
 | RADYOLOJI | A | 1 |
 | LABORATUVAR | B | 1 |
 | ANJIYO | A | 2 |
@@ -275,7 +284,9 @@ Hastane yerleşkesi `data/hastane.json` dosyasında yönsüz ağırlıklı bir g
 
 Graf, arama algoritmalarının farkını gösterecek biçimde tasarlanmıştır. Döngülü koridorlar, aynı katlar arasında hızlı
 (A asansörü), yavaş (B asansörü) ve en yavaş (merdiven) seçenekler ile 2. kattaki köprü, **en az kenarlı yol** ile
-**en ucuz yolun** farklı olduğu durumlar yaratır.
+**en ucuz yolun** farklı olduğu durumlar yaratır. Girişler gerçek bir hastanedeki gibi ayrılmıştır: ambulans rampası
+acil servisin kapısındadır; ayakta gelen hastalar B bloğundaki ana girişten girer. Ana girişte muayene edilen hafif hasta polikliniğe 10 sn'de
+ulaşır; acile sevk edilen hasta ise 90 sn yürür.
 
 ### 5.2 Problem formülasyonu
 
@@ -355,70 +366,70 @@ oran tutarlıdır.
 
 | Algoritma | Ambulans → Ameliyathane | Aynı rota, A asansörü arızalı | Ana giriş → Laboratuvar | Helipad → YBÜ | Acil → Radyoloji |
 |---|---|---|---|---|---|
-| BFS | **143** | 248 | **190** | **125** | **55** |
-| DFS | 248 | 248 | 350 | 395 | 120 |
-| IDS | **143** | 248 | **190** | **125** | **55** |
-| UCS | **143** | **208** | **190** | **125** | **55** |
-| Greedy (SLD) | **143** | 213 | **190** | **125** | **55** |
-| A* (SLD) | **143** | **208** | **190** | **125** | **55** |
-| Greedy (Manhattan) | **143** | **208** | **190** | **125** | **55** |
-| A* (Manhattan) | **143** | **208** | **190** | **125** | **55** |
+| BFS | **143** | 248 | **105** | **125** | **55** |
+| DFS | 248 | 248 | 355 | 395 | 120 |
+| IDS | **143** | 248 | **105** | **125** | **55** |
+| UCS | **143** | **208** | **105** | **125** | **55** |
+| Greedy (SLD) | **143** | 213 | **105** | **125** | **55** |
+| A* (SLD) | **143** | **208** | **105** | **125** | **55** |
+| Greedy (Manhattan) | **143** | **208** | **105** | **125** | **55** |
+| A* (Manhattan) | **143** | **208** | **105** | **125** | **55** |
 
 **Genişletilen düğüm sayısı:**
 
 | Algoritma | Ambulans → Ameliyathane | A asansörü arızalı | Ana giriş → Lab. | Helipad → YBÜ | Acil → Radyoloji |
 |---|---|---|---|---|---|
-| BFS | 33 | 33 | 31 | 26 | 12 |
-| DFS | 21 | 21 | 27 | 31 | 9 |
-| IDS | 158 | 156 | 147 | 95 | 25 |
-| UCS | 29 | 34 | 35 | 25 | 10 |
-| Greedy (SLD) | 9 | 12 | 14 | 8 | 6 |
-| A* (SLD) | 13 | 27 | 24 | 8 | 7 |
-| Greedy (Manhattan) | 9 | 14 | 13 | 8 | 6 |
-| A* (Manhattan) | 13 | 27 | 24 | 8 | 7 |
+| BFS | 33 | 33 | 12 | 25 | 11 |
+| DFS | 20 | 20 | 27 | 31 | 8 |
+| IDS | 154 | 151 | 28 | 94 | 22 |
+| UCS | 29 | 34 | 17 | 24 | 9 |
+| Greedy (SLD) | 9 | 12 | 6 | 8 | 5 |
+| A* (SLD) | 13 | 27 | 8 | 8 | 6 |
+| Greedy (Manhattan) | 9 | 15 | 7 | 8 | 5 |
+| A* (Manhattan) | 13 | 27 | 7 | 8 | 6 |
 
 **İşlem süresi (ms, medyan):**
 
 | Algoritma | Ambulans → Ameliyathane | A asansörü arızalı | Ana giriş → Lab. | Helipad → YBÜ | Acil → Radyoloji |
 |---|---|---|---|---|---|
-| BFS | 0,047 | 0,046 | 0,044 | 0,037 | 0,020 |
-| DFS | 0,032 | 0,033 | 0,043 | 0,049 | 0,016 |
-| IDS | 0,300 | 0,296 | 0,283 | 0,177 | 0,050 |
-| UCS | 0,078 | 0,090 | 0,094 | 0,072 | 0,029 |
-| Greedy (SLD) | 0,047 | 0,054 | 0,069 | 0,031 | 0,028 |
-| A* (SLD) | 0,070 | 0,108 | 0,098 | 0,031 | 0,030 |
-| Greedy (Manhattan) | 0,045 | 0,063 | 0,062 | 0,030 | 0,026 |
-| A* (Manhattan) | 0,065 | 0,104 | 0,098 | 0,030 | 0,027 |
+| BFS | 0,111 | 0,244 | 0,043 | 0,086 | 0,044 |
+| DFS | 0,075 | 0,127 | 0,105 | 0,116 | 0,033 |
+| IDS | 0,713 | 0,696 | 0,114 | 0,424 | 0,101 |
+| UCS | 0,194 | 0,214 | 0,119 | 0,160 | 0,062 |
+| Greedy (SLD) | 0,108 | 0,123 | 0,054 | 0,125 | 0,057 |
+| A* (SLD) | 0,164 | 0,257 | 0,067 | 0,110 | 0,060 |
+| Greedy (Manhattan) | 0,104 | 0,149 | 0,060 | 0,107 | 0,053 |
+| A* (Manhattan) | 0,156 | 0,266 | 0,059 | 0,068 | 0,058 |
 
 Beş rota az sayıda örnektir. Bu yüzden her algoritma ayrıca grafın **tüm sıralı düğüm çiftleri** (35 × 34 = 1190
 arama) üzerinde çalıştırılmıştır. En ucuz maliyet UCS'den alınmıştır:
 
 | Algoritma | Ort. genişletilen düğüm | En ucuz yolu bulma oranı | Ort. maliyet / en ucuz maliyet |
 |---|---|---|---|
-| BFS | 18,50 | %74,7 | 1,086 |
-| DFS | 18,50 | %39,0 | 1,820 |
-| IDS | 60,44 | %74,7 | 1,086 |
+| BFS | 18,50 | %74,6 | 1,085 |
+| DFS | 18,50 | %39,6 | 1,820 |
+| IDS | 60,52 | %74,6 | 1,085 |
 | UCS | 18,50 | **%100** | **1,000** |
-| Greedy (SLD) | **6,06** | %74,2 | 1,092 |
-| A* (SLD) | 9,13 | **%100** | **1,000** |
-| Greedy (Manhattan) | 6,24 | %75,0 | 1,091 |
-| A* (Manhattan) | 8,98 | **%100** | **1,000** |
+| Greedy (SLD) | **6,09** | %73,8 | 1,093 |
+| A* (SLD) | 9,21 | **%100** | **1,000** |
+| Greedy (Manhattan) | 6,27 | %74,6 | 1,091 |
+| A* (Manhattan) | 9,02 | **%100** | **1,000** |
 
 **Yorum:**
 
-- **UCS ve A\* her zaman en ucuz yolu bulur.** A\*, UCS ile aynı kaliteyi ortalama **%51 daha az düğüm** genişleterek
-  (18,50 → 9,13) sağlar. Sezgisel, aramayı hedef yönüne odakladığı için gereksiz düğümler açılmaz.
+- **UCS ve A\* her zaman en ucuz yolu bulur.** A\*, UCS ile aynı kaliteyi ortalama **%50 daha az düğüm** genişleterek
+  (18,50 → 9,21) sağlar. Sezgisel, aramayı hedef yönüne odakladığı için gereksiz düğümler açılmaz.
 - **BFS ve IDS en az kenarlı yolu bulur, en ucuzu değil.** "A asansörü arızalı" rotasında ikisi de merdivenden geçen
   9 kenarlı 248 sn'lik yolu seçer. UCS/A\* ise yine 9 kenarlı ama B asansörünü kullanan 208 sn'lik yolu bulur. Kenar
   maliyetleri eşit olmadığı için kenar sayısı ile süre aynı şey değildir.
-- **IDS en çok düğümü genişletir** (ortalama 60,44, BFS'nin 3 katından fazla), çünkü her derinlik sınırında aramayı
+- **IDS en çok düğümü genişletir** (ortalama 60,52, BFS'nin 3 katından fazla), çünkü her derinlik sınırında aramayı
   baştan tekrarlar. Karşılığında bellekte yalnızca o anki yolu tutar.
-- **DFS hızlı ama kalitesizdir.** İlk bulduğu derin dalı izler; en ucuz yolu yalnızca %39 oranında bulur, ortalama
+- **DFS hızlı ama kalitesizdir.** İlk bulduğu derin dalı izler; en ucuz yolu yalnızca %40 oranında bulur, ortalama
   maliyeti en iyinin 1,82 katıdır. Helipad → YBÜ rotasında 125 sn yerine 395 sn'lik yol bulmuştur.
 - **Greedy en az düğümü genişletir** (ortalama ~6), ancak g(n)'yi yok saydığı için tuzaklara düşer. Arızalı asansör
   rotasında Greedy-SLD hedefe "yakın görünen" merdivene yönelir ve 213 sn'lik yol bulur (en iyisi 208 sn).
 - **SLD ve Manhattan** A\*'da aynı kalitede sonuç verir. Manhattan daha büyük (daha bilgili) tahmin ürettiği için
-  ortalamada biraz daha az düğüm açar (9,13 → 8,98).
+  ortalamada biraz daha az düğüm açar (9,21 → 9,02).
 - **Dinamik ortam:** Bir kenar kapatıldığında aynı algoritmalar yeniden çalıştırılarak alternatif rota hemen bulunur.
   "A asansörü arızalı" satırı bunun örneğidir.
 
@@ -796,7 +807,7 @@ Arayüz Streamlit ile yazılmıştır; grafikler matplotlib ile çizilir. Arayü
 
 | Sayfa | İçerik |
 |---|---|
-| **Senaryo (Ana Demo)** | Rastgele senaryo (tanı ve tohum seçilebilir) ya da formdan hasta (vital, belirti, öykü, tetkik sekmeleri). Kenar kapatma (asansör arızası). Hasta yolculuğu harita üzerinde bacak bacak çizilir. Triyaj rozeti, tanı turları, kaynak kararı (hasta kaynak aldı mı, ilk hamle, tüm atamalar, Minimax/α-β düğüm sayıları), toplam süre ve "Gerçek tanıyı göster" düğmesi |
+| **Senaryo (Ana Demo)** | Rastgele senaryo (aciliyet rengi, tanı ve tohum seçilebilir; renk seçilince tanı listesi o renge süzülür) ya da formdan hasta (vital, belirti, öykü, tetkik sekmeleri). Kenar kapatma (asansör arızası). Hasta yolculuğu haritada tamamıyla çizilir: her bacak ayrı renkte ve numaralıdır, aynı ünitede kalınan adım halkayla işaretlenir; kaydırıcıyla bacak bacak da izlenebilir. Triyaj rozeti, tanı turları, kaynak kararı (hasta kaynak aldı mı, ilk hamle, tüm atamalar, Minimax/α-β düğüm sayıları), toplam süre ve "Gerçek tanıyı göster" düğmesi |
 | **M1 · Ajan & PEAS** | PEAS tabloları ve ortam karakterizasyonu |
 | **M2 · Arama Laboratuvarı** | Başlangıç/hedef ve sezgisel seçimi, kenar kapatma; altı algoritmanın rotası harita üzerinde; maliyet/süre/genişletilen düğüm karşılaştırma tablosu; adım adım OPEN/CLOSED tablosu |
 | **M3 · Kaynak Oyunu** | Kaynak sayıları ve vakaların girilmesi; Minimax ve α-β kararı, ziyaret edilen/budanan düğüm, tasarruf yüzdesi, sıralı/sırasız karşılaştırma |
@@ -813,12 +824,12 @@ rotanın değiştiği gösterilir.
 
 ### 11.1 Otomatik testler
 
-`.venv\Scripts\python -m pytest` komutu **193 testi** çalıştırır; tamamı geçmektedir.
+`.venv\Scripts\python -m pytest` komutu **201 testi** çalıştırır; tamamı geçmektedir.
 
 | Test dosyası | Test | Kapsam |
 |---|---|---|
 | `test_modeller.py` | 8 | Ortak tipler, renk eşikleri |
-| `test_graf.py` | 6 | Düğüm/kenar sayısı, çift yönlülük, kenar kapatma/açma, maliyetler |
+| `test_graf.py` | 7 | Düğüm/kenar sayısı, çift yönlülük, kenar kapatma/açma, maliyetler, ana girişin konumu |
 | `test_bilgisiz.py` | 18 | BFS, DFS, IDS, UCS: yol, maliyet, OPEN/CLOSED, genişletilen düğüm |
 | `test_bilgili.py` | 6 | Greedy ve A* ders grafı örnekleri, Greedy'nin optimal olmadığı durum, yol yokken davranış |
 | `test_sezgisel.py` | 6 | SLD ve Manhattan elle hesap, kabul edilebilirlik, çapraz kenarda Manhattan'ın aşımı |
@@ -828,10 +839,10 @@ rotanın değiştiği gösterilir.
 | `test_cikarim.py` | 32 | İleri/geri zincirleme, çakışma çözümü, tetkik isteme, açıklama |
 | `test_bulanik.py` | 16 | Üyelik fonksiyonları, Mamdani, centroid, renk |
 | `test_senaryo.py` | 7 | Tekrarlanabilir senaryo, gizli tetkik |
-| `test_pipeline.py` | 20 | Hasta yolculuğu: bacaklar, tetkik turu, kaynak kararı, kapalı kenar, 21 tanı × 3 tohum |
+| `test_pipeline.py` | 23 | Hasta yolculuğu: muayene yeri, acile sevk, tetkik turu, kaynak kararı, kapalı kenar, 21 tanı × 3 tohum |
 | `test_entegrasyon.py` | 27 | Kıyaslama senaryolarında triyaj, tanı-tetkik döngüsü, kapalı kenarlı rotalar, α-β = Minimax, hasta yolculuğu |
-| `test_arayuz.py` | 22 | Streamlit sayfalarının hatasız açılması ve doğru içerik göstermesi |
-| **Toplam** | **193** | |
+| `test_arayuz.py` | 26 | Streamlit sayfalarının hatasız açılması, doğru içerik, renk süzgeci, yolculuk haritası |
+| **Toplam** | **201** | |
 
 ### 11.2 Uçtan uca doğrulama
 
@@ -844,8 +855,8 @@ rotanın değiştiği gösterilir.
 | 1 tetkik turu gereken | 27 hasta |
 | 2 tetkik turu gereken | 3 hasta |
 | Kaynak gereken / kaynak alan | 60 / 31 |
-| Toplam yolculuk süresi (yol + bekleme) | ortalama 360 sn (en az 8, en çok 1 360 sn) |
-| Bir hastanın tüm işlem süresi (5 modül + 6 derinlikli oyun) | ortalama 1,57 ms, en çok 3,57 ms |
+| Toplam yolculuk süresi (yol + bekleme) | ortalama 384 sn (en az 8, en çok 1 360 sn) |
+| Bir hastanın tüm işlem süresi (5 modül + 6 derinlikli oyun) | ortalama 4,33 ms, en çok 10,68 ms |
 
 İşlem süresi milisaniye düzeyinde olduğu için sistem arayüzde gerçek zamanlı çalışır.
 
@@ -877,7 +888,7 @@ birleştirilmiştir:
 - **M1:** Sistem, kısmi gözlemlenebilir, stokastik, ardışık, dinamik ve çoklu ajanlı bir ortamda çalışan hedef tabanlı
   bir ajan olarak tasarlanmış; üç ajan için PEAS analizi yapılmıştır.
 - **M2:** 35 düğüm ve 46 kenarlı çok katlı hastane grafı üzerinde altı arama algoritması OPEN/CLOSED listeleriyle
-  uygulanmıştır. A\*, UCS ile aynı en ucuz yolu ortalama %51 daha az düğüm genişleterek bulmuştur.
+  uygulanmıştır. A\*, UCS ile aynı en ucuz yolu ortalama %50 daha az düğüm genişleterek bulmuştur.
 - **M3:** Kaynak paylaşımı sıfır toplamlı bir oyun olarak modellenmiştir. α-β budama, Minimax ile aynı kararı derinlik
   6'da %82,7 (hamle sıralamayla %87,3), derinlik 8'de %92,8'e varan düğüm tasarrufuyla vermiştir.
 - **M4:** 80 kurallı, dört katmanlı bir bilgi tabanı üzerinde ileri zincirleme ile tanı, geri zincirleme ile tetkik
@@ -885,7 +896,7 @@ birleştirilmiştir:
 - **M5:** Beş değişkenli, 23 kurallı Mamdani denetleyicisi vital bulguların belirsizliğini aciliyet katsayısına
   çevirmiştir. Centroid sonucu elle hesapla doğrulanmıştır.
 
-Modüller ortak veri sözleşmeleri sayesinde birbirinden bağımsız geliştirilmiş, 193 otomatik testle doğrulanmış ve
+Modüller ortak veri sözleşmeleri sayesinde birbirinden bağımsız geliştirilmiş, 201 otomatik testle doğrulanmış ve
 canlı bir arayüzle sunulmuştur.
 
 ---

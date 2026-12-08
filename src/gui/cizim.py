@@ -162,13 +162,7 @@ def yolu_ciz(ax, graf, yol):
     ax.plot(*noktalar[-1], "o", color="red", markersize=16, zorder=8)
 
 
-def soluk_yolu_ciz(ax, graf, yol):
-    noktalar = [harita_noktasi(graf.dugum(dugum_id)) for dugum_id in yol]
-    ax.plot([x for x, y in noktalar], [y for x, y in noktalar],
-            color=tema_renkleri()["yol"], linewidth=3, alpha=0.25, zorder=6)
-
-
-def harita_ciz(graf, yol, kapali_kenarlar, onceki_yollar=None):
+def zemin_ciz(graf, kapali_kenarlar):
     kapali_kume = {frozenset(cift) for cift in kapali_kenarlar}
     fig, ax = plt.subplots(figsize=(12, 7))
     fig.patch.set_facecolor(tema_renkleri()["arka_plan"])
@@ -178,17 +172,64 @@ def harita_ciz(graf, yol, kapali_kenarlar, onceki_yollar=None):
         kenari_ciz(ax, graf, kenar, kapali_mi)
     for dugum_id, dugum in graf.dugumler.items():
         dugumu_ciz(ax, dugum_id, dugum)
-    for onceki in onceki_yollar or []:
-        soluk_yolu_ciz(ax, graf, onceki)
-    if yol:
-        yolu_ciz(ax, graf, yol)
 
     katlar = sorted({dugum["kat"] for dugum in graf.dugumler.values()})
     for kat in katlar:
         ax.text(-5, kat * KAT_ARALIGI + 7.5, f"Kat {kat}", fontsize=16, ha="right", va="center",
                 color=tema_renkleri()["yazi"])
+    return fig, ax
 
+
+def bitir(fig, ax):
     ax.set_xlim(-14, 86)
     ax.axis("off")
     fig.tight_layout()
     return fig
+
+
+def harita_ciz(graf, yol, kapali_kenarlar):
+    fig, ax = zemin_ciz(graf, kapali_kenarlar)
+    if yol:
+        yolu_ciz(ax, graf, yol)
+    return bitir(fig, ax)
+
+
+BACAK_RENKLERI = ["#EC4899", "#22D3EE", "#A855F7", "#FACC15", "#84CC16"]
+
+
+def bacak_rengi(sira):
+    return BACAK_RENKLERI[(sira - 1) % len(BACAK_RENKLERI)]
+
+
+def numara_rozeti(ax, x, y, sira):
+    ax.text(x, y, str(sira), fontsize=11, fontweight="bold", color="white", ha="center", va="center",
+            zorder=12, bbox=dict(boxstyle="circle,pad=0.3", facecolor=bacak_rengi(sira), edgecolor="white"))
+
+
+def yolculuk_haritasi(graf, yollar, kapali_kenarlar):
+    """yollar: her bacağın düğüm listesi; tek düğümlü bacakta hasta aynı ünitede kalır."""
+    fig, ax = zemin_ciz(graf, kapali_kenarlar)
+    rozet_sayisi = {}
+    for sira, yol in enumerate(yollar, start=1):
+        renk = bacak_rengi(sira)
+        kayma = (sira - (len(yollar) + 1) / 2) * 1.0
+        noktalar = [harita_noktasi(graf.dugum(dugum_id)) for dugum_id in yol]
+        if len(noktalar) > 1:
+            ax.plot([x + kayma for x, y in noktalar], [y + kayma for x, y in noktalar],
+                    color=renk, linewidth=4, alpha=0.9, zorder=7, label=f"{sira}. {yol[0]} → {yol[-1]}")
+        else:
+            ax.plot(*noktalar[0], "o", markersize=26, markerfacecolor="none", markeredgecolor=renk,
+                    markeredgewidth=3, zorder=7, label=f"{sira}. {yol[0]} (aynı ünitede)")
+        x, y = noktalar[-1]
+        onceki = rozet_sayisi.get(yol[-1], 0)
+        rozet_sayisi[yol[-1]] = onceki + 1
+        numara_rozeti(ax, x + 3.5 + onceki * 3.5, y + 0.5, sira)
+
+    if yollar:
+        ax.plot(*harita_noktasi(graf.dugum(yollar[0][0])), "o", color="limegreen", markersize=16, zorder=8)
+        ax.plot(*harita_noktasi(graf.dugum(yollar[-1][-1])), "o", color="red", markersize=16, zorder=8)
+        renk = tema_renkleri()
+        gosterge = ax.legend(loc="upper right", fontsize=11, facecolor=renk["arka_plan"],
+                             edgecolor=renk["cizgi"], labelcolor=renk["yazi"])
+        gosterge.set_zorder(13)
+    return bitir(fig, ax)

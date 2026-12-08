@@ -48,6 +48,8 @@ konum = hasta.giris_noktasi
 
 Giriş noktası: `hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None, hastane=None, kapali_kenarlar=None) -> SenaryoSonucu`.
 Yukarıdaki akışı uygular. Rotalar A* + SLD. Kararlar:
+- Ambulans/helipad hastası ACIL'de, yürüyerek gelen hasta ana girişteki triyaj masasında muayene edilir (`triyaj_yeri`).
+  Masada son renk YESIL değilse hasta ACIL'e sevk edilir; YESIL hasta acile uğramadan hedefe gider.
 - Gizli tetkik yoksa (GUI formu) tetkik turuna çıkılmaz; sonuç açılamayacağı için yeni bilgi gelmez.
 - Tanı bulunamazsa son renk YESIL ise `POLIKLINIK`, SARI/KIRMIZI ise `ACIL`'de gözlem (`son_hedef`).
 - Kaynak oyunu iki taraf da en iyi hamleyi oynayarak sonuna kadar oynatılır (`oyunu_oyna`); `atamalar` tüm atamalardır.

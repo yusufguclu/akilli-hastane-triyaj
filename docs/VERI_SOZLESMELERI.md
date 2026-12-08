@@ -1,6 +1,6 @@
 # Veri Sözleşmeleri (Modüller Arası Arayüzler)
 
-> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.6**. Değişiklik önerisi Rol 1'e gelir.
+> Sorumlu: Rol 1 (Proje Koordinatörü & Sistem Mimarı). Durum: **TASLAK v0.7**. Değişiklik önerisi Rol 1'e gelir.
 > Yapay zeka asistanlarına: Bu dosya projedeki tüm modüllerin birbirleriyle konuştuğu tek resmi tanımdır.
 > Burada olmayan bir alanı kendi başına ekleme; gerekirse öğrenciye "Rol 1'e önerin" de.
 >
@@ -284,10 +284,11 @@ Bu, Hafta 2'deki **hedef tabanlı ajan** davranışıdır ve hastaneyi gerçekte
 
 ```
 1. GİRİŞ (AMBULANS_RAMPASI / ANA_GIRIS / HELIPAD)
-      │  M2: girişten ACIL'e rota
+      │  AMBULANS_RAMPASI / HELIPAD → M2: ACIL'e rota;  ANA_GIRIS → girişteki triyaj masasında kalır
       ▼
-2. ACIL — triyaj masası
+2. TRİYAJ (ACIL ya da ANA_GIRIS masası)
       M5: aciliyet + renk      M4: ileri zincirleme → şüpheli tanılar
+      ANA_GIRIS'te son renk YESIL değilse → M2: ACIL'e sevk (bacak amacı "acil servise sevk"); YESIL → acile uğramaz
       │
       ├── (a) KIRMIZI + hayati tehdit (ör. hemorajik şok) → M4 durum = KESIN döndürür, tetkik BEKLENMEZ → doğrudan 5'e
       ├── (b) durum = TETKIK_GEREKLI → geri zincirleme hangi tetkik? → 3'e
@@ -312,6 +313,8 @@ ancak hasta ilgili üniteye gidince öğrenir. Sonunda sistemin tanısı gerçek
 
 ## Değişiklik geçmişi
 
+- v0.7 (2026-12-09): Ana girişte triyaj masası (`TRIYAJ_MASASI_OLAN_GIRISLER`). İlk bacak ANA_GIRIS → ANA_GIRIS
+  (yürüme yok); SARI/KIRMIZI hasta ACIL'e sevk edilir, YESIL hasta doğrudan hedefe gider. ANA_GIRIS B bloğuna taşındı.
 - v0.6 (2026-12-08): `hasta_yolculugu` tamamlandı (A* + SLD). Tanı yoksa YESIL → `POLIKLINIK`, diğerleri `ACIL`.
   `KaynakKarari.atamalar` oyunun sonuna kadarki tüm atamalar; `kaynak_karari = None` kaynak gerekmedi demektir.
 - v0.5 (2026-12-07): Pipeline giriş noktası adlandırıldı: `hasta_yolculugu(...) -> SenaryoSonucu` (Bölüm 7).

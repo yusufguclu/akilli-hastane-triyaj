@@ -49,3 +49,12 @@ def test_sezgisel_uyum():
         kat_farki = abs(a["kat"] - b["kat"])
 
         assert kenar["maliyet"] >= mesafe + 25 * kat_farki
+
+
+def test_ana_giris_acilden_uzakta():
+    from src.search.bilgisiz import ucs
+
+    sonuc = ucs(Graf(), "ANA_GIRIS", "ACIL")
+
+    assert sonuc.maliyet == 90
+    assert "POLIKLINIK" in sonuc.yol

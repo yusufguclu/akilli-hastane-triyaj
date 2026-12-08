@@ -43,20 +43,36 @@ Tüm sayılar aşağıdaki tohumlarla denenmiştir; aynı girişle her seferinde
 
 ## 8–12. dakika — Canlı demo (Senaryo sayfası)
 
-**Senaryo 1 — kaynak alamayan hasta:** Tanı `akut_mi_suphesi`, tohum `0` → **Senaryoyu çalıştır**.
+Harita açılınca yolculuğun tamamı görünür: her bacak ayrı renkte ve numaralı, yandaki kutuda bacakların listesi var.
+Aynı ünitede kalınan adım (ör. tetkik acilde yapıldıysa) ünitenin etrafında halka olarak çizilir.
+
+**Senaryo 1 — dolaşan hasta, kaynak alamıyor:** Aciliyet `KIRMIZI`, tanı `akut_mi_suphesi`, tohum `0` → **Senaryoyu çalıştır**.
 - Hasta helikopterle HELIPAD'e geliyor; triyaj **SARI 66,6 → KIRMIZI**.
-- **Bacak** kaydırıcısını 1 → 3 sürükle: HELIPAD → ACIL (105 sn), ACIL → LABORATUVAR (175 sn + 900 sn troponin), LABORATUVAR → ANJIYO (180 sn).
+- Haritada üç renkli bacak: ① HELIPAD → ACIL (105 sn), ② ACIL → LABORATUVAR (175 sn + 900 sn troponin), ③ LABORATUVAR → ANJIYO (180 sn).
+  Adım adım anlatmak istersen **Bacak** kaydırıcısını 1'e çekip tek tek ilerlet.
 - Kaynak kararı: **"Bu hasta kaynak alamadı"**. İlk hamle acil vaka 1 (aciliyet 88). "MAX, 88'lik vakaya ameliyathane vermeyi seçti; değer 88 − 67 = 21. Hastaya yatak verseydi değer 70 − 60 = 10 olurdu. Hasta yine de anjiyoya gidiyor."
 - Toplam **1360 sn** → **Gerçek tanıyı göster** → eşleşti ✔.
 
-**Senaryo 2 — kaynak alan hasta:** Tanı `sepsis_suphesi`, tohum `0`.
+**Senaryo 2 — dolaşmayan hasta, kaynak alıyor:** Aciliyet `KIRMIZI`, tanı `sepsis_suphesi`, tohum `0`.
 - Triyaj **KIRMIZI 84,7**, kırmızı bayrak (düşük tansiyon) var → **tetkik beklenmeden** KESIN.
 - Kaynak: **"Bu hasta kaynak aldı: YBU_YATAGI"**. Toplam **255 sn**.
+- "İkisi de KIRMIZI. Fark renkte değil, kırmızı bayrakta: sepsiste tansiyon düşük, beklenemez; akut MI'da bayrak yok, önce troponin bakılır."
 
 **Senaryo 3 — arıza:** Senaryo 1'e dön, **Kapalı kenarlar**'dan `ASN_A_K1 – ASN_A_K2 (asansor, 25 sn)` seç → çalıştır.
 - İlk bacak 105 → **170 sn**, toplam 1360 → **1425 sn**. "Asansör arızalandı; A* başka yol buldu."
 
-**Rastgele:** Süre kalırsa tanı `rastgele` + 🎲 **Yeni tohum** ile hocanın göreceği yeni bir vaka.
+**Yürüyerek gelen hastalar (SARI / YEŞİL), tohum `0`:** ana giriş B bloğunda ve orada bir triyaj masası var.
+Hasta önce masada muayene edilir (haritada ana girişin etrafında halka). YEŞİL ise acile hiç uğramadan polikliniğe gider;
+SARI/KIRMIZI ise acile sevk edilir (90 sn yürüme).
+
+| Aciliyet | Tanı | Yol | Toplam |
+|---|---|---|---|
+| SARI | `apandisit_suphesi` | masa → ACIL'e sevk → LABORATUVAR (lokosit, 600 sn) → AMELIYATHANE | 960 sn |
+| SARI | `piyelonefrit_suphesi` | masa → ACIL'e sevk → LABORATUVAR (idrar, 600 sn) → ACIL | 1040 sn |
+| SARI | `astim_koah_atagi` | masa → ACIL'e sevk, acilde kalır (SpO₂ yeterli, tetkik yok) | 90 sn |
+| YEŞİL | `ust_solunum_yolu_enfeksiyonu` | masa → POLIKLINIK, acile uğramaz | 10 sn |
+
+**Rastgele:** Aciliyet rengini seçip tanıyı `rastgele` bırakırsan o renkten rastgele bir tanı gelir. Süre kalırsa tanı `rastgele` + 🎲 **Yeni tohum** ile hocanın göreceği yeni bir vaka.
 
 ## Bir şey ters giderse
 

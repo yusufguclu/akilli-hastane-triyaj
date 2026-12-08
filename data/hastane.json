@@ -2,7 +2,7 @@
   "maliyet_birimi": "saniye",
   "dugumler": [
     {"id":"ACIL","ad":"Acil Servis","blok":"A","kat":0,"x":10,"y":5,"tur":"unite"},
-    {"id":"ANA_GIRIS","ad":"Ana Giris","blok":"A","kat":0,"x":0,"y":5,"tur":"giris"},
+    {"id":"ANA_GIRIS","ad":"Ana Giris","blok":"B","kat":0,"x":60,"y":0,"tur":"giris"},
     {"id":"AMBULANS_RAMPASI","ad":"Ambulans Rampasi","blok":"A","kat":0,"x":10,"y":0,"tur":"giris"},
     {"id":"POLIKLINIK","ad":"Poliklinik","blok":"B","kat":0,"x":60,"y":5,"tur":"unite"},
     {"id":"ECZANE","ad":"Eczane","blok":"B","kat":0,"x":70,"y":5,"tur":"unite"},
@@ -41,7 +41,7 @@
     {"id":"ASN_A_K3","ad":"Hasta Asansoru K3","blok":"A","kat":3,"x":20,"y":5,"tur":"asansor"}
   ],
   "kenarlar": [
-    {"a":"ANA_GIRIS","b":"ACIL","maliyet":15,"tur":"koridor","aktif":true},
+    {"a":"ANA_GIRIS","b":"POLIKLINIK","maliyet":10,"tur":"koridor","aktif":true},
     {"a":"AMBULANS_RAMPASI","b":"ACIL","maliyet":8,"tur":"koridor","aktif":true},
     {"a":"ACIL","b":"ASN_A_K0","maliyet":15,"tur":"koridor","aktif":true},
     {"a":"ACIL","b":"K0_01","maliyet":15,"tur":"koridor","aktif":true},

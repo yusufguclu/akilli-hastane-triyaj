@@ -20,6 +20,7 @@ from src.senaryo import hastane_durumu_uret
 KURAL_DOSYASI = Path(__file__).resolve().parents[1] / "data" / "kurallar.json"
 MAX_TETKIK_TURU = 2
 DERINLIK_SINIRI = 6
+TRIYAJ_MASASI_OLAN_GIRISLER = ["ANA_GIRIS"]
 
 
 def siradaki_tetkikler(tani, hasta):
@@ -102,6 +103,13 @@ def bacak_ekle(sonuc, graf, nereden, nereye, amac, bekleme_sn=0):
     return nereden
 
 
+def triyaj_yeri(giris_noktasi):
+    """Ana girişte triyaj masası vardır; ambulans ve helikopterle gelen hasta doğrudan acilde muayene edilir."""
+    if giris_noktasi in TRIYAJ_MASASI_OLAN_GIRISLER:
+        return giris_noktasi
+    return "ACIL"
+
+
 def son_hedef(tani):
     """Tanı yoksa: YESIL polikliniğe gider, SARI/KIRMIZI acilde gözlemde kalır."""
     if tani.hedef_unite is not None:
@@ -156,11 +164,15 @@ def hasta_yolculugu(hasta, gizli_tetkikler=None, gercek_tani=None,
     esikler, kurallar = kural_tabanini_yukle(KURAL_DOSYASI)
 
     sonuc = SenaryoSonucu(hasta=hasta, kapali_kenarlar=kapali, gercek_tani=gercek_tani)
-    konum = bacak_ekle(sonuc, graf, hasta.giris_noktasi, "ACIL", "triyaj ve ilk çıkarım")
+    konum = bacak_ekle(sonuc, graf, hasta.giris_noktasi, triyaj_yeri(hasta.giris_noktasi),
+                       "triyaj ve ilk çıkarım")
 
     sonuc.triyaj = triyaj_yap(hasta)
     tani = tani_koy(hasta, sonuc.triyaj, esikler, kurallar)
     sonuc.tani_gecmisi.append(tani)
+
+    if konum != "ACIL" and tani.son_renk != "YESIL":
+        konum = bacak_ekle(sonuc, graf, konum, "ACIL", "acil servise sevk")
 
     tur = 0
     while tani.durum == DURUM_TETKIK_GEREKLI and tur < MAX_TETKIK_TURU:

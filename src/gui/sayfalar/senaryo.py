@@ -5,12 +5,13 @@ import streamlit as st
 
 from src.adversarial.oyun import PAS
 from src.core.graf import Graf
-from src.gui.cizim import harita_ciz
+from src.gui.cizim import bacak_rengi, yolculuk_haritasi
 from src.gui.hasta_formu import hasta_formu
 from src.gui.hasta_ozeti import kompakt_ozet_goster
-from src.gui.kalici import deger_yaz, kalici
+from src.gui.kalici import deger_yaz, gecersizse_sifirla, kalici
 from src.gui.ornek_veri import eksikleri_doldur
-from src.pipeline import hasta_yolculugu, tani_dogru_mu, toplam_sure_hesapla
+from src.logic.olgu_uretici import kural_tabanini_yukle
+from src.pipeline import KURAL_DOSYASI, hasta_yolculugu, tani_dogru_mu, toplam_sure_hesapla
 from src.senaryo import TANI_PROFILLERI, hastane_durumu_uret, senaryo_uret
 
 graf_bilgisi = Graf()
@@ -27,20 +28,51 @@ def yeni_tohum():
     deger_yaz("senaryo_tohum", random.randint(0, 9999))
 
 
+def tani_renkleri():
+    _, kurallar = kural_tabanini_yukle(KURAL_DOSYASI)
+    renkler = {}
+    for kural in kurallar:
+        if kural["katman"] != 3:
+            continue
+        for sonuc in kural["sonuclar"]:
+            if sonuc.startswith("renk="):
+                renkler[kural["kosullar"][0]] = sonuc.split("=")[1]
+    return renkler
+
+
+TANI_RENKLERI = tani_renkleri()
+RENK_SECENEKLERI = ["Hepsi", "KIRMIZI", "SARI", "YESIL"]
+
+
+def renge_gore_tanilar(renk):
+    if renk == "Hepsi":
+        return list(TANI_PROFILLERI)
+    return [tani for tani in TANI_PROFILLERI if TANI_RENKLERI.get(tani) == renk]
+
+
 def rastgele_girdileri_al(kolonlar):
-    c1, c2, c3 = kolonlar
-    tani = kalici(c1.selectbox, "senaryo_tani", "rastgele", "Tanı", ["rastgele"] + list(TANI_PROFILLERI))
+    c0, c1, c2, c3 = kolonlar
+    renk = kalici(c0.selectbox, "senaryo_renk", "Hepsi", "Aciliyet (renk)", RENK_SECENEKLERI,
+                  format_func=lambda secenek: secenek.replace("YESIL", "YEŞİL"))
+    tanilar = ["rastgele"] + renge_gore_tanilar(renk)
+    gecersizse_sifirla("senaryo_tani", tanilar)
+    tani = kalici(c1.selectbox, "senaryo_tani", "rastgele", "Tanı", tanilar)
     tohum = kalici(c2.number_input, "senaryo_tohum", 42, "Tohum", min_value=0, step=1)
     c3.button("🎲 Yeni tohum", on_click=yeni_tohum, use_container_width=True)
-    return tani, int(tohum)
+    return renk, tani, int(tohum)
 
 
 def kapali_kenar_ciftleri():
     return [(kenarlar[sira]["a"], kenarlar[sira]["b"]) for sira in st.session_state["senaryo_kapali"]]
 
 
-def rastgele_calistir(tani, tohum, kapali):
-    gercek = None if tani == "rastgele" else tani
+def rastgele_calistir(renk, tani, tohum, kapali):
+    if tani != "rastgele":
+        gercek = tani
+    elif renk == "Hepsi":
+        gercek = None
+    else:
+        gercek = random.Random(tohum).choice(renge_gore_tanilar(renk))
     hasta, gizli, gercek_tani = senaryo_uret(tohum, gercek)
     return hasta_yolculugu(hasta, gizli, gercek_tani, hastane_durumu_uret(tohum), kapali)
 
@@ -62,18 +94,23 @@ def daire_numarasi(sira):
 
 
 def bacak_yolu(bacak):
-    if bacak.arama is None:
-        return []
+    if bacak.arama is None or not bacak.arama.yol:
+        return [bacak.nereden]
     return bacak.arama.yol
 
 
-def bacak_satiri(sira, bacak, kalin):
+def bacak_satiri(sira, bacak):
     maliyet = bacak.arama.maliyet if bacak.arama else 0
     aciklama = f"{bacak.amac} · {maliyet:g} sn"
+    if bacak.nereden == bacak.nereye:
+        aciklama = f"{bacak.amac} · aynı ünitede, yürüme yok"
     if bacak.bekleme_sn:
         aciklama += f" (+ bekleme {bacak.bekleme_sn} sn)"
-    nokta = ":green[●]" if kalin else ":blue[●]"
-    return f"- {nokta} **{daire_numarasi(sira)} {bacak.nereden} → {bacak.nereye}** · :gray[{aciklama}]"
+    yer = f"{bacak.nereden} → {bacak.nereye}"
+    if bacak.nereden == bacak.nereye:
+        yer = bacak.nereden
+    nokta = f'<span style="color:{bacak_rengi(sira)}">●</span>'
+    return f"- {nokta} **{daire_numarasi(sira)} {yer}** · :gray[{aciklama}]"
 
 
 def tur_satiri(sira, tani):
@@ -84,12 +121,12 @@ def tur_satiri(sira, tani):
 def bacak_secimi(adet):
     if adet == 1:
         return 1
-    return kalici(st.slider, f"senaryo_bacak_{st.session_state['senaryo_no']}", 1, "Bacak", 1, adet)
+    return kalici(st.slider, f"senaryo_bacak_{st.session_state['senaryo_no']}", adet, "Bacak", 1, adet)
 
 
 def harita_goster(sonuc, sira):
     yollar = [bacak_yolu(bacak) for bacak in sonuc.yolculuk[:sira]]
-    fig = harita_ciz(graf_bilgisi, yollar[-1], sonuc.kapali_kenarlar, onceki_yollar=yollar[:-1])
+    fig = yolculuk_haritasi(graf_bilgisi, yollar, sonuc.kapali_kenarlar)
     st.pyplot(fig)
     plt.close(fig)
 
@@ -175,8 +212,8 @@ def zaman_cizelgesi(sonuc, doldurulan):
     with st.container(border=True):
         st.markdown("#### " + baslik("Rota", "yolculuk", doldurulan))
         harita_goster(sonuc, sira)
-    satirlar = [bacak_satiri(i, bacak, i == sira) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
-    st.markdown("\n".join(satirlar))
+    satirlar = [bacak_satiri(i, bacak) for i, bacak in enumerate(sonuc.yolculuk[:sira], start=1)]
+    st.markdown("\n".join(satirlar), unsafe_allow_html=True)
     for no, tani in enumerate(sonuc.tani_gecmisi, start=1):
         st.markdown(tur_satiri(no, tani))
 
@@ -233,7 +270,7 @@ st.session_state.setdefault("senaryo_gercek_goster", False)
 kaynak = kalici(st.radio, "senaryo_kaynak", "Rastgele senaryo", "Hasta kaynağı",
                 ["Rastgele senaryo", "Formdan hasta"], horizontal=True)
 if kaynak == "Rastgele senaryo":
-    tani, tohum = rastgele_girdileri_al(st.columns([3, 2, 2], vertical_alignment="bottom"))
+    renk, tani, tohum = rastgele_girdileri_al(st.columns([2, 3, 2, 2], vertical_alignment="bottom"))
 else:
     form_hastasi = hasta_formu("senaryo")
 kapali_kolonu, calistir_kolonu = st.columns([4, 2], vertical_alignment="bottom")
@@ -244,7 +281,7 @@ kalici(kapali_kolonu.multiselect, "senaryo_kapali", [], "Kapalı kenarlar", KENA
 if calistir_kolonu.button("Senaryoyu çalıştır", type="primary", use_container_width=True):
     kapali = kapali_kenar_ciftleri()
     if kaynak == "Rastgele senaryo":
-        sonuc = rastgele_calistir(tani, tohum, kapali)
+        sonuc = rastgele_calistir(renk, tani, tohum, kapali)
     else:
         sonuc = hasta_yolculugu(form_hastasi, kapali_kenarlar=kapali)
     st.session_state["senaryo_doldurulan"] = eksikleri_doldur(sonuc)
